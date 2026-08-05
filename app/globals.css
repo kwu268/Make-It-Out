@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+ * TripCommand design tokens (DESIGN.md frontmatter) — the single source every
+ * component in components/ui/* consumes. No component file may hardcode a hex
+ * or px value that duplicates one of these (see components/ui/README.md and
+ * scripts/check-no-hardcoded-hex.mjs).
+ */
+@theme {
+  --color-surface-base: var(--surface-base);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+/* Dark-first per DESIGN.md Layout & Spacing — dark is the default, unattributed root. */
+:root {
+  color-scheme: dark;
+
+  --surface-base: #171512;
+  --surface-raised: #201e1a;
+  --surface-2: #262219;
+  --line: #332e24;
+  --line-soft: #2a2620;
+  --text-primary: #eeeae3;
+  --text-secondary: #a39b8c;
+  --text-faint: #948b76;
+  --accent: #ac9f8e;
+  --success: #75a986;
+  --warning: #c99d59;
+  --danger: #c97366;
+
+  /* rounded scale (DESIGN.md Shapes) — referenced via var(), never a literal px value */
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-full: 20px;
+
+  /* typography roles (DESIGN.md Typography) */
+  --text-data-size: 12.5px;
+  --font-weight-data: 500;
+  --text-data-lg-size: 20px;
+  --font-weight-data-lg: 600;
+  --tracking-data-lg: -0.01em;
+  --text-eyebrow-size: 9.5px;
+  --font-weight-eyebrow: 500;
+  --tracking-eyebrow: 0.08em;
+
+  /* named spacing overrides outside Tailwind's default 4px scale */
+  --panel-padding: 32px 30px 36px;
+  --nav-card-gap: 14px;
+
+  /* focus token (DESIGN.md Elevation & Depth / focus block) */
+  --focus-ring: var(--success);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-base: #f5f3ee;
+  --surface-raised: #ffffff;
+  --surface-2: #efece4;
+  --line: #e1dcd1;
+  --line-soft: #eae6dc;
+  --text-primary: #232019;
+  --text-secondary: #7a7368;
+  --text-faint: #6e6656;
+  --accent: #574f47;
+  --success: #447a57;
+  --warning: #8a631f;
+  --danger: #9a4439;
+}
+
+body {
+  background-color: var(--color-surface-base);
+  color: var(--color-text-primary);
+}
+
+/*
+ * Typography roles — the only place fontFamily/fontSize/fontWeight/letterSpacing
+ * are authored for the mono "instrumentation" type (DESIGN.md Typography).
+ * Components apply these classes rather than literal font values.
+ */
+.text-data {
+  font-family: var(--font-mono);
+  font-size: var(--text-data-size);
+  font-weight: var(--font-weight-data);
+}
+.text-data-lg {
+  font-family: var(--font-mono);
+  font-size: var(--text-data-lg-size);
+  font-weight: var(--font-weight-data-lg);
+  letter-spacing: var(--tracking-data-lg);
+}
+.text-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow-size);
+  font-weight: var(--font-weight-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+/* Named spacing overrides — only apply where DESIGN.md specifies (Story 8.2's
+   Overview .main padding and nav-card grid gap), never as generic defaults. */
+.panel-padding {
+  padding: var(--panel-padding);
+}
+.nav-card-gap {
+  gap: var(--nav-card-gap);
+}
+
+/*
+ * Global focus-visible ring — every interactive component in this library relies
+ * on this single rule (DESIGN.md focus token) instead of a per-component override.
+ */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

@@ -1,0 +1,33 @@
+{
+  "name": "tripcommand",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:tokens": "node scripts/check-no-hardcoded-hex.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.3.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.16",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@types/node": "24.11.1",
+    "@types/react": "19.2.5",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react": "5.0.4",
+    "jsdom": "27.1.0",
+    "postcss": "8.5.25",
+    "tailwindcss": "4.1.16",
+    "typescript": "6.0.3",
+    "vitest": "3.2.7"
+  }
+}

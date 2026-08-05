@@ -1,0 +1,17 @@
+# dependencies
+node_modules
+
+# next.js
+.next/
+out/
+
+# testing / build artifacts
+coverage/
+tsconfig.tsbuildinfo
+
+# env
+.env*.local
+
+# misc
+.DS_Store
+*.log
