@@ -1,0 +1,235 @@
+<!--
+  DIRECTION: Soft Command (approachable dark hub)
+  Rationale: Dark-first but rounded and soft-shadowed rather than instrument-panel sharp — the middle
+  point between operator-cold and editorial-warm, built for a friend group rather than a solo analyst.
+  Calm reads as reassurance: generous rounded cards, one muted amber accent for the thing awaiting
+  someone, and a friendly but understated tone in the copy itself.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Direction: Soft Command</title>
+<style>
+  /*
+    PALETTE (Soft Command)
+    --bg:        #14171E   page backdrop
+    --panel:     #1B1F29   card surface
+    --panel-2:   #20242F   raised / nested card
+    --line:      #2B3140   card borders
+    --ink:       #EDEFF3   primary text
+    --ink-soft:  #A7ADBB   secondary text
+    --ink-faint: #6B7284   tertiary / meta text
+    --accent:    #8FB4FF   confirmed / brand accent (soft periwinkle blue)
+    --amber:     #F0B860   pending / stage-gate (warm amber, soft not alarming)
+    --mint:      #7FDCC0   positive success detail
+    --sans:      ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif
+  */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0c0e13;
+    font-family: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif;
+    padding: 40px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 36px;
+  }
+  .caption { color: #8890a0; font-size: 13px; max-width: 900px; text-align: center; line-height: 1.5; }
+  .browser {
+    width: 1080px; max-width: 100%; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5); border: 1px solid #232733;
+  }
+  .chrome {
+    background: #191D26; padding: 11px 16px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #232733;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #4d3a3c; } .dot.y { background: #4d4536; } .dot.g { background: #35473f; }
+  .url {
+    margin-left: 12px; background: #14171E; color: #6B7284; font-size: 12px;
+    padding: 6px 14px; border-radius: 20px; flex: 1; max-width: 320px;
+  }
+  .app { background: #14171E; color: #EDEFF3; min-height: 660px; }
+  .main { max-width: 940px; margin: 0 auto; padding: 32px 36px 40px; }
+
+  .topline { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .trip-name { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; }
+  .trip-dates { color: #6B7284; font-size: 13px; margin-top: 6px; }
+  .members { display: flex; }
+  .members span {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid #14171E;
+    background: linear-gradient(145deg,#2b3040,#1c2029);
+    display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: #A7ADBB;
+    margin-left: -10px; font-weight: 600;
+  }
+  .members span:first-child { margin-left: 0; }
+
+  .hero-card {
+    background: linear-gradient(160deg,#1E2330,#191C24);
+    border: 1px solid #2B3140; border-radius: 20px; padding: 26px 28px; margin-bottom: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .hero-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .ring {
+    width: 44px; height: 44px; border-radius: 50%; position: relative; flex-shrink: 0;
+    background: conic-gradient(#8FB4FF 0deg 216deg, #2B3140 216deg 360deg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ring::after {
+    content: ""; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #1E2330;
+  }
+  .ring span { position: relative; font-size: 12px; font-weight: 700; color: #EDEFF3; }
+  .hero-headline { font-size: 17px; font-weight: 600; }
+  .hero-headline .accent { color: #8FB4FF; }
+  .hero-sub { color: #A7ADBB; font-size: 13.5px; margin-top: 3px; }
+
+  .stage-strip {
+    display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid #262B38;
+  }
+  .amber-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #F0B860;
+    box-shadow: 0 0 0 4px rgba(240,184,96,0.14);
+  }
+  .stage-text { font-size: 13.5px; color: #EDEFF3; }
+  .stage-text b { color: #F0B860; font-weight: 600; }
+  .stage-text .time { color: #6B7284; font-size: 12px; margin-left: 6px; }
+
+  .itin-strip { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .mint-dot { width: 8px; height: 8px; border-radius: 50%; background: #7FDCC0; }
+
+  .section-label { font-size: 12px; color: #6B7284; letter-spacing: 0.04em; margin: 22px 0 12px; text-transform: uppercase; }
+  .cardgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .navcard {
+    background: #1B1F29; border: 1px solid #262B38; border-radius: 16px; padding: 16px 16px 14px;
+    transition: none;
+  }
+  .navcard .icon {
+    width: 30px; height: 30px; border-radius: 9px; background: #232838; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; margin-bottom: 12px;
+  }
+  .navcard .title { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+  .navcard .stat { font-size: 12.5px; color: #A7ADBB; }
+  .navcard .dot-flag { display:inline-block; width:6px; height:6px; border-radius:50%; background:#F0B860; margin-left:6px; }
+
+  .inset {
+    margin-top: 20px; border: 1px dashed #2B3140; border-radius: 14px; padding: 14px 18px;
+    font-size: 12.5px; color: #8890a0; line-height: 1.55;
+  }
+  .inset .tag {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #7FDCC0;
+    border: 1px solid #2b4038; border-radius: 20px; padding: 2px 8px; margin-right: 8px;
+  }
+  .inset b { color: #A7ADBB; }
+
+  /* Secondary: Thread */
+  .sec-title { font-size: 18px; font-weight: 700; margin: 30px 0 4px; }
+  .sec-sub { font-size: 12.5px; color: #6B7284; margin-bottom: 16px; }
+  .msg {
+    display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1e222c;
+  }
+  .msg .av {
+    width: 32px; height: 32px; border-radius: 50%; background: #232838; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #A7ADBB;
+  }
+  .msg .who { font-size: 13px; font-weight: 600; }
+  .msg .when { font-size: 11px; color: #6B7284; font-weight: 400; margin-left: 8px; }
+  .msg .body { font-size: 13.5px; color: #C4C9D4; margin-top: 3px; line-height: 1.5; }
+  .msg.nudge { background: #201d15; margin: 0 -14px; padding: 12px 14px; border-radius: 12px; border-bottom: none; }
+  .msg.nudge .body { color: #F0B860; }
+</style>
+</head>
+<body>
+
+<div class="caption">Direction 4 / Soft Command — dark but rounded and warm-shadowed, one amber accent for the open gate, friendly copy tone; the middle ground between operator-cold and editorial-warm.</div>
+
+<div class="browser">
+  <div class="chrome">
+    <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+  </div>
+  <div class="app">
+    <div class="main">
+      <div class="topline">
+        <div>
+          <div class="trip-name">Iceland, August 2026</div>
+          <div class="trip-dates">Aug 14&ndash;22 &middot; Ring Road &middot; 4 friends</div>
+        </div>
+        <div class="members"><span>Y</span><span>M</span><span>P</span><span>S</span></div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="ring"><span>3/5</span></div>
+          <div>
+            <div class="hero-headline"><span class="accent">3 of 5</span> confirmations locked in</div>
+            <div class="hero-sub">Flights, cabin and rental car are booked &mdash; two pieces left.</div>
+          </div>
+        </div>
+        <div class="stage-strip">
+          <span class="amber-dot"></span>
+          <div class="stage-text"><b>Awaiting Marcus&rsquo;s answer</b> on the Blue Lagoon time slot <span class="time">Nudge sent 18h ago</span></div>
+        </div>
+        <div class="itin-strip">
+          <span class="mint-dot"></span>
+          <div class="stage-text">First-draft itinerary is ready to review <span class="time">Generated 2 days ago</span></div>
+        </div>
+      </div>
+
+      <div class="section-label">Jump in</div>
+      <div class="cardgrid">
+        <div class="navcard">
+          <div class="icon">&#128172;</div>
+          <div class="title">Thread<span class="dot-flag"></span></div>
+          <div class="stat">12 messages &middot; 4 new</div>
+        </div>
+        <div class="navcard">
+          <div class="icon">&#128197;</div>
+          <div class="title">Itinerary</div>
+          <div class="stat">Days 1&ndash;9 &middot; draft ready</div>
+        </div>
+        <div class="navcard">
+          <div class="icon">&#9989;</div>
+          <div class="title">Tracker<span class="dot-flag"></span></div>
+          <div class="stat">3/5 confirmed</div>
+        </div>
+        <div class="navcard">
+          <div class="icon">&#128179;</div>
+          <div class="title">Expense Log</div>
+          <div class="stat">$2,410 tracked</div>
+        </div>
+      </div>
+
+      <div class="inset">
+        <span class="tag">Early state</span>A trip that just started shows a dim ring reading <b>0/6</b>, no
+        amber Stage Gate strip at all, and the itinerary line reads <b>&ldquo;Add a few details and we&rsquo;ll
+        draft your first itinerary.&rdquo;</b> Same card, quieter and inviting rather than urgent.
+      </div>
+
+      <div class="sec-title">Secondary Screen &mdash; Thread</div>
+      <div class="sec-sub">12 messages &middot; 4 unread</div>
+      <div class="msg nudge">
+        <div class="av">AI</div>
+        <div>
+          <div class="who">Trip Assistant <span class="when">18h ago</span></div>
+          <div class="body">Nudged Marcus about the Blue Lagoon time slot &mdash; will follow up again tomorrow if there&rsquo;s no answer.</div>
+        </div>
+      </div>
+      <div class="msg">
+        <div class="av">P</div>
+        <div>
+          <div class="who">Priya <span class="when">40m ago</span></div>
+          <div class="body">Cabin host confirmed early check-in for us on the 16th.</div>
+        </div>
+      </div>
+      <div class="msg">
+        <div class="av">S</div>
+        <div>
+          <div class="who">Sam <span class="when">3h ago</span></div>
+          <div class="body">Rental car upgraded to the 4x4 automatically, no extra cost.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

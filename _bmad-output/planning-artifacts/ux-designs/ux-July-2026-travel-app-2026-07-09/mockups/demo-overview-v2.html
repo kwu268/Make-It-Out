@@ -1,0 +1,164 @@
+<!--
+  INTERACTIVE DEMO v2 -- Trip Overview (lean)
+  Corrects v1: no accordion, no inline detail tables/charts on this screen. Overview is a fast
+  glance only -- synthesis row + four flat nav cards. Clicking a card would navigate to that
+  section's own screen (see demo-tracker.html for where Tracker's detail, spend chart, and
+  price-watch sparkline now live). More generous spacing throughout per user feedback that the
+  earlier direction mock (direction-quiet-operator.html) read as less confusing / more spread out.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — Trip Overview (lean)</title>
+<style>
+  :root { --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; --sans: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); background: #0c0c0d; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px 60px; }
+
+  body.dark {
+    --surface-base: #171512; --surface-raised: #201E1A; --surface-2: #262219;
+    --line: #332E24; --line-soft: #2A2620;
+    --text-primary: #EEEAE3; --text-secondary: #A39B8C; --text-faint: #6E6656;
+    --success: #75A986; --warning: #C99D59; --danger: #C97366;
+  }
+  body.light {
+    --surface-base: #F5F3EE; --surface-raised: #FFFFFF; --surface-2: #EFECE4;
+    --line: #E1DCD1; --line-soft: #EAE6DC;
+    --text-primary: #232019; --text-secondary: #7A7368; --text-faint: #A39B8C;
+    --success: #447A57; --warning: #9E752E; --danger: #9A4439;
+  }
+
+  .browser { width: 640px; max-width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.4); border: 1px solid var(--line); }
+  .chrome { background: var(--surface-2); padding: 9px 12px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--line); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; opacity: 0.5; }
+  .dot.r { background: #c0463c; } .dot.y { background: #c99d3c; } .dot.g { background: #4a9c6e; }
+  .url { margin-left: 10px; background: var(--surface-base); color: var(--text-faint); font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 8px; flex: 1; }
+  .mode-btn { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); background: var(--surface-raised); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; cursor: pointer; }
+  .mode-btn:hover { color: var(--text-primary); border-color: var(--success); }
+
+  .app { background: var(--surface-base); color: var(--text-primary); min-height: 560px; }
+  .main { padding: 32px 30px 36px; }
+  .topline { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+  .trip-name { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .trip-meta { color: var(--text-faint); font-size: 11px; font-family: var(--mono); margin-top: 4px; }
+  .members { display: flex; }
+  .members span { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--text-secondary); margin-left: -8px; font-family: var(--mono); }
+  .members span:first-child { margin-left: 0; }
+
+  .synth { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin-bottom: 28px; }
+  .synth .cell { padding: 0 18px; border-left: 1px solid var(--line-soft); }
+  .synth .cell:first-child { border-left: none; padding-left: 0; }
+  .label { font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 9px; font-family: var(--mono); }
+  .ring-wrap { display: flex; align-items: center; gap: 12px; }
+  .ring-track { stroke: var(--success); opacity: 0.18; }
+  .ring-fill { stroke: var(--success); }
+  .ring-label { font-family: var(--mono); font-size: 15px; font-weight: 600; fill: var(--text-primary); }
+  .sub { font-size: 11px; color: var(--text-secondary); margin-top: 6px; line-height: 1.45; }
+  .pulse { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--warning); margin-right: 5px; vertical-align: middle; box-shadow: 0 0 0 3px rgba(201,157,89,0.18); animation: blink 2.2s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .stage-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--warning); }
+  .stage-row .time { color: var(--text-faint); }
+  .val { font-size: 14px; font-weight: 600; }
+
+  .section-label { font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 12px; font-family: var(--mono); }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .navcard {
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .navcard:hover { border-color: var(--success); }
+  .navcard-head { display: flex; align-items: center; justify-content: space-between; }
+  .navcard-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+  .navcard-arrow { color: var(--text-faint); font-family: var(--mono); font-size: 13px; }
+  .navcard-stat { font-family: var(--mono); font-size: 20px; font-weight: 600; }
+  .navcard-meta { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+  .navcard-badge { font-size: 9px; padding: 2px 7px; border-radius: 20px; font-family: var(--mono); background: rgba(201,157,89,0.16); color: var(--warning); }
+
+  .foot-note { max-width: 640px; margin: 14px auto 0; color: #7a7a7a; font-size: 11.5px; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body class="dark">
+  <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+    <div class="browser">
+      <div class="chrome">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+        <button class="mode-btn" onclick="toggleMode()">Dark</button>
+      </div>
+      <div class="app">
+        <div class="main">
+          <div class="topline">
+            <div>
+              <div class="trip-name">Iceland, August 2026</div>
+              <div class="trip-meta">AUG 14&ndash;22 &middot; 9 DAYS &middot; RING ROAD</div>
+            </div>
+            <div class="members"><span>YOU</span><span>PR</span><span>SM</span><span>MC</span></div>
+          </div>
+
+          <div class="synth">
+            <div class="cell">
+              <div class="label">Confirmations</div>
+              <div class="ring-wrap">
+                <svg width="48" height="48" viewBox="0 0 52 52">
+                  <circle class="ring-track" cx="26" cy="26" r="21" fill="none" stroke-width="6"></circle>
+                  <circle class="ring-fill" cx="26" cy="26" r="21" fill="none" stroke-width="6" stroke-linecap="round"
+                    stroke-dasharray="131.9" stroke-dashoffset="52.8" transform="rotate(-90 26 26)"></circle>
+                  <text x="26" y="31" text-anchor="middle" class="ring-label">3/5</text>
+                </svg>
+                <div class="sub">Rental car,<br>cabin locked</div>
+              </div>
+            </div>
+            <div class="cell">
+              <div class="label">Stage Gate</div>
+              <div class="stage-row"><span class="pulse"></span>Awaiting Marcus</div>
+              <div class="sub">Blue Lagoon slot<br><span class="time">Nudge sent 18h ago</span></div>
+            </div>
+            <div class="cell">
+              <div class="label">Itinerary</div>
+              <div class="val">First draft ready</div>
+              <div class="sub">Needs your review<br><span class="time">Generated 2 days ago</span></div>
+            </div>
+          </div>
+
+          <div class="section-label">Trip Sections</div>
+          <div class="cards">
+            <div class="navcard" title="Opens Thread">
+              <div class="navcard-head"><div class="navcard-title">Thread</div><div class="navcard-badge">4 new</div></div>
+              <div class="navcard-stat">12</div>
+              <div class="navcard-meta">messages &middot; last: Priya, 40m ago</div>
+            </div>
+            <div class="navcard" title="Opens Itinerary">
+              <div class="navcard-head"><div class="navcard-title">Itinerary</div><div class="navcard-arrow">&rarr;</div></div>
+              <div class="navcard-stat">Day 1&ndash;9</div>
+              <div class="navcard-meta">first draft &middot; awaiting review</div>
+            </div>
+            <div class="navcard" title="Opens Tracker">
+              <div class="navcard-head"><div class="navcard-title">Trip Tracker</div><div class="navcard-badge">1 gate</div></div>
+              <div class="navcard-stat">3 / 5</div>
+              <div class="navcard-meta">confirmed &middot; 1 item awaiting Marcus</div>
+            </div>
+            <div class="navcard" title="Opens Expense Log">
+              <div class="navcard-head"><div class="navcard-title">Expense Log</div><div class="navcard-arrow">&rarr;</div></div>
+              <div class="navcard-stat">$2,410</div>
+              <div class="navcard-meta">tracked &middot; $287.50 / person running split</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">Lean by design &mdash; each card opens its own screen (see demo-tracker.html for the Tracker screen). Click the mode button to toggle light/dark.</div>
+  </div>
+<script>
+  function toggleMode() {
+    var b = document.body; var btn = document.querySelector('.mode-btn');
+    if (b.classList.contains('dark')) { b.classList.remove('dark'); b.classList.add('light'); btn.textContent = 'Light'; }
+    else { b.classList.remove('light'); b.classList.add('dark'); btn.textContent = 'Dark'; }
+  }
+</script>
+</body>
+</html>

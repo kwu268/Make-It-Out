@@ -1,0 +1,151 @@
+<!--
+  INTERACTIVE DEMO -- Trip Tracker (own screen)
+  Reached by clicking the Tracker card on the (now lean) Trip Overview. Holds the detail that
+  used to live inline on Overview: the confirmed-spend bar chart, the price-watch sparkline
+  (FR-16 monitoring), and the full Confirmation table with the expandable per-Member flight row.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — Trip Tracker</title>
+<style>
+  :root { --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; --sans: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); background: #0c0c0d; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px 60px; }
+
+  body.dark {
+    --surface-base: #171512; --surface-raised: #201E1A; --surface-2: #262219;
+    --line: #332E24; --line-soft: #2A2620;
+    --text-primary: #EEEAE3; --text-secondary: #A39B8C; --text-faint: #6E6656;
+    --accent: #AC9F8E; --success: #75A986; --warning: #C99D59; --danger: #C97366;
+  }
+  body.light {
+    --surface-base: #F5F3EE; --surface-raised: #FFFFFF; --surface-2: #EFECE4;
+    --line: #E1DCD1; --line-soft: #EAE6DC;
+    --text-primary: #232019; --text-secondary: #7A7368; --text-faint: #A39B8C;
+    --accent: #574F47; --success: #447A57; --warning: #9E752E; --danger: #9A4439;
+  }
+
+  .browser { width: 640px; max-width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.4); border: 1px solid var(--line); }
+  .chrome { background: var(--surface-2); padding: 9px 12px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--line); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; opacity: 0.5; }
+  .dot.r { background: #c0463c; } .dot.y { background: #c99d3c; } .dot.g { background: #4a9c6e; }
+  .url { margin-left: 10px; background: var(--surface-base); color: var(--text-faint); font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 8px; flex: 1; }
+  .mode-btn { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); background: var(--surface-raised); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; cursor: pointer; }
+  .mode-btn:hover { color: var(--text-primary); border-color: var(--success); }
+
+  .app { background: var(--surface-base); color: var(--text-primary); min-height: 560px; }
+  .main { padding: 26px 28px 32px; }
+  .crumb { font-family: var(--mono); font-size: 11px; color: var(--text-faint); margin-bottom: 14px; cursor: pointer; }
+  .crumb:hover { color: var(--text-secondary); }
+  .topline { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+  .page-title { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .page-meta { color: var(--text-faint); font-size: 11px; font-family: var(--mono); margin-top: 3px; }
+
+  .viz-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 22px; }
+  .viz-card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px; }
+  .viz-title { font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint); font-family: var(--mono); margin-bottom: 13px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-cat { width: 62px; flex-shrink: 0; font-size: 11px; color: var(--text-secondary); }
+  .bar-track2 { flex: 1; height: 8px; }
+  .bar-fill2 { height: 8px; background: var(--accent); border-radius: 6px; }
+  .bar-val { width: 44px; flex-shrink: 0; text-align: right; font-family: var(--mono); font-size: 10.5px; color: var(--text-secondary); }
+
+  .pw-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .pw-item { font-size: 12px; color: var(--text-primary); font-weight: 500; }
+  .pw-delta { font-family: var(--mono); font-size: 12px; color: var(--success); font-weight: 600; }
+  .pw-sub { font-size: 10.5px; color: var(--text-faint); margin: 3px 0 10px; }
+  .spark-line { fill: none; stroke: var(--text-faint); stroke-width: 1.5; opacity: 0.6; }
+  .spark-seg { fill: none; stroke: var(--success); stroke-width: 1.5; }
+  .spark-dot { fill: var(--success); }
+
+  .section-label { font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-faint); margin: 4px 0 10px; font-family: var(--mono); }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { text-align: left; font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint); font-weight: 500; padding: 7px 6px; border-bottom: 1px solid var(--line-soft); font-family: var(--mono); }
+  .table td { padding: 10px 6px; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; }
+  .table tr:last-child td { border-bottom: none; }
+  .pill { font-size: 9px; padding: 2px 7px; border-radius: 20px; font-family: var(--mono); white-space: nowrap; }
+  .pill.ok { background: rgba(117,169,134,0.16); color: var(--success); }
+  .pill.pending { background: rgba(201,157,89,0.16); color: var(--warning); }
+  .cost { font-family: var(--mono); color: var(--text-secondary); }
+  .chev { color: var(--text-faint); font-family: var(--mono); font-size: 10px; display: inline-block; transition: transform 0.15s ease; }
+  .flight-row.open .chev { transform: rotate(90deg); }
+  .flight-detail { display: none; }
+
+  .foot-note { max-width: 640px; margin: 14px auto 0; color: #7a7a7a; font-size: 11.5px; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body class="dark">
+  <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+    <div class="browser">
+      <div class="chrome">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="url">app.tripcommand.co/trips/iceland-aug-2026/tracker</div>
+        <button class="mode-btn" onclick="toggleMode()">Dark</button>
+      </div>
+      <div class="app">
+        <div class="main">
+          <div class="crumb">&larr; Overview</div>
+          <div class="topline">
+            <div>
+              <div class="page-title">Trip Tracker</div>
+              <div class="page-meta">ICELAND, AUGUST 2026 &middot; 3/5 CONFIRMED</div>
+            </div>
+          </div>
+
+          <div class="viz-row">
+            <div class="viz-card">
+              <div class="viz-title">Confirmed spend by category</div>
+              <div class="bar-row"><div class="bar-cat">Flights</div><div class="bar-track2"><div class="bar-fill2" style="width:100%;"></div></div><div class="bar-val">$910</div></div>
+              <div class="bar-row"><div class="bar-cat">Transport</div><div class="bar-track2"><div class="bar-fill2" style="width:67%;"></div></div><div class="bar-val">$610</div></div>
+              <div class="bar-row"><div class="bar-cat">Lodging</div><div class="bar-track2"><div class="bar-fill2" style="width:59%;"></div></div><div class="bar-val">$540</div></div>
+            </div>
+            <div class="viz-card">
+              <div class="viz-title">Price watch</div>
+              <div class="pw-head"><div class="pw-item">Priya &mdash; KEF flight</div><div class="pw-delta">&darr; $12</div></div>
+              <div class="pw-sub">Refund-eligible since booking &middot; FR-16 monitoring</div>
+              <svg width="100%" height="34" viewBox="0 0 160 34" preserveAspectRatio="none">
+                <polyline class="spark-line" points="4,8 24,11 44,10 64,14 84,16" />
+                <polyline class="spark-seg" points="84,16 104,20 124,22 144,26 156,27" />
+                <circle class="spark-dot" cx="156" cy="27" r="3"></circle>
+              </svg>
+            </div>
+          </div>
+
+          <div class="section-label">Confirmations</div>
+          <table class="table">
+            <tr><th>Item</th><th>Status</th><th>Cost</th></tr>
+            <tr class="flight-row" id="flight-row" onclick="toggleFlights()" style="cursor:pointer;">
+              <td><span class="chev">&#9656;</span> Flights (4 members)</td>
+              <td><span class="pill pending">3/4 confirmed</span></td><td class="cost">$1,220</td>
+            </tr>
+            <tr class="flight-detail"><td style="padding-left:18px;color:var(--text-secondary);font-size:11.5px;">&middot; You &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$310</td></tr>
+            <tr class="flight-detail"><td style="padding-left:18px;color:var(--text-secondary);font-size:11.5px;">&middot; Priya &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$295</td></tr>
+            <tr class="flight-detail"><td style="padding-left:18px;color:var(--text-secondary);font-size:11.5px;">&middot; Sam &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$305</td></tr>
+            <tr class="flight-detail"><td style="padding-left:18px;color:var(--text-secondary);font-size:11.5px;">&middot; Marcus &mdash; KEF round trip</td><td><span class="pill pending">PENDING</span></td><td class="cost">&mdash;</td></tr>
+            <tr><td>Ring Road rental (4x4) <span style="font-size:9px;color:var(--text-faint);">shared</span></td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$610</td></tr>
+            <tr><td>V&iacute;k cabin, 3 nights <span style="font-size:9px;color:var(--text-faint);">shared</span></td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$540</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">Click the Flights row to expand per-Member detail. Click the mode button to toggle light/dark.</div>
+  </div>
+<script>
+  function toggleFlights() {
+    document.getElementById('flight-row').classList.toggle('open');
+    var open = document.getElementById('flight-row').classList.contains('open');
+    document.querySelectorAll('.flight-detail').forEach(function(r){ r.style.display = open ? 'table-row' : 'none'; });
+  }
+  function toggleMode() {
+    var b = document.body; var btn = document.querySelector('.mode-btn');
+    if (b.classList.contains('dark')) { b.classList.remove('dark'); b.classList.add('light'); btn.textContent = 'Light'; }
+    else { b.classList.remove('light'); b.classList.add('dark'); btn.textContent = 'Dark'; }
+  }
+</script>
+</body>
+</html>

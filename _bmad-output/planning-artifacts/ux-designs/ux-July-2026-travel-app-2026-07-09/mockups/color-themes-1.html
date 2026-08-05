@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Theme Options — Travel Planning App</title>
+<style>
+
+/* ============================================================
+   GLOBAL / PAGE CHROME (comparison document shell — not a theme)
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #0c0c0d;
+  color: #e6e6e6;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+body { padding: 40px 24px 80px; }
+.page-head { max-width: 1120px; margin: 0 auto 40px; }
+.page-head h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+.page-head p { margin-top: 8px; color: #9a9a9a; font-size: 0.92rem; line-height: 1.55; max-width: 78ch; }
+.page-head .rule { height: 1px; background: #232323; margin-top: 24px; }
+
+.themes-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; }
+
+.theme-block {
+  border: 1px solid #242424;
+  border-radius: 14px;
+  background: #131313;
+  padding: 24px 24px 28px;
+}
+.theme-eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6f6f6f; font-weight: 600; }
+.theme-title { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+.theme-register { font-size: 0.86rem; font-style: italic; color: #9d9d9d; margin-top: 4px; }
+
+.chip-section-label {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em;
+  color: #7a7a7a; font-weight: 700; margin: 20px 0 8px;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 6px; border-radius: 9px;
+  background: #1a1a1a; border: 1px solid #2a2a2a;
+}
+.swatch { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.14); }
+.chip-text strong { display: block; font-size: 0.72rem; font-weight: 600; color: #eaeaea; line-height: 1.2; }
+.chip-text .role { display: block; font-size: 0.62rem; color: #8f8f8f; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; line-height: 1.3; }
+.chip-text .hex { display: block; font-size: 0.6rem; color: #6b6b6b; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+.modes-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 22px; }
+.mode-panel { flex: 1 1 380px; border-radius: 12px; padding: 20px; }
+.mode-label {
+  font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em;
+  font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+}
+.mode-label .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* ---- Trip Overview card mockup (shared structure, themed via CSS vars set inline per panel) ---- */
+.trip-card {
+  background: var(--surface-raised);
+  border: 1px solid rgba(var(--border-rgb), 0.16);
+  border-radius: 12px;
+  padding: 16px 18px 18px;
+}
+.trip-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.trip-name { font-size: 1rem; font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+.trip-dates { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+.badge-confirmed {
+  font-size: 0.62rem; font-weight: 700; white-space: nowrap;
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(var(--success-rgb), 0.16); color: var(--success);
+}
+.status-line {
+  font-size: 0.8rem; color: var(--text-primary); font-weight: 600;
+  margin-top: 14px;
+}
+.progress-track {
+  height: 6px; border-radius: 999px; margin-top: 7px;
+  background: rgba(var(--border-rgb), 0.22); overflow: hidden;
+}
+.progress-fill { height: 100%; width: 60%; border-radius: 999px; background: var(--accent-primary); }
+.stage-gate {
+  display: flex; align-items: center; gap: 7px;
+  margin-top: 12px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(var(--warning-rgb), 0.14);
+  font-size: 0.74rem; color: var(--text-primary); font-weight: 500;
+}
+.stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warning); flex-shrink: 0; }
+.tag-row { display: flex; gap: 6px; margin-top: 13px; flex-wrap: wrap; }
+.tag {
+  font-size: 0.64rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+  background: rgba(var(--accent2-rgb), 0.14); color: var(--accent-secondary);
+}
+.trip-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(var(--border-rgb), 0.14);
+}
+.trip-cta { font-size: 0.72rem; font-weight: 700; color: var(--accent-primary); }
+.trip-meta { font-size: 0.66rem; color: var(--text-secondary); }
+
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Color Theme Options — Centralized AI-Powered Travel Planning App</h1>
+  <p>
+    Five directions for the product's visual identity, each rendered in both light and dark mode
+    (dark-first). Every direction is built for the same brief — <strong>calm and competent</strong>,
+    a trusted command center for real trips with real money on the line — but each expresses that calm
+    with a different register: warm and editorial, cool and technical, stripped-back neutral, confidently
+    saturated, and grounded/earthy. None are playful or mascot-driven. Semantic tokens (background/surface,
+    text, accent, status) are named by role, not by raw color, so the same names carry across themes.
+  </p>
+  <div class="rule"></div>
+</div>
+
+<div class="themes-wrap">
+
+<!-- ============================================================================================
+     THEME 1 — EDITORIAL SLATE
+     Register: warm, editorial confidence — like a well-made print travel journal, not a screen toy.
+
+     PALETTE (concrete hex, for later lifting into tokens.css):
+       LIGHT
+         surface-base      #F7F4EF   warm paper white (page backdrop)
+         surface-raised    #FFFFFF   card / panel surface
+         text-primary      #2B2620   warm near-black
+         text-secondary    #6B6358   muted warm gray
+         accent-primary    #8A4B32   muted terracotta / rust (brand accent, CTAs, progress fill)
+         accent-secondary  #4B5D67   muted slate-teal (support accent, tags/meta)
+         success           #3F6B4A   muted forest green ("confirmed")
+         warning           #A8752E   muted ochre/amber ("awaiting response" / price alert)
+         danger            #9B3A34   muted brick red ("disruption detected")
+       DARK
+         surface-base      #1C1815   warm near-black backdrop
+         surface-raised    #262019   raised card surface
+         text-primary      #F2ECE3  warm off-white
+         text-secondary    #B3A99B  warm muted gray
+         accent-primary    #C97A54  lightened terracotta (kept readable on dark)
+         accent-secondary  #7C97A0  lightened slate-teal
+         success           #6FA37C
+         warning           #D3A24F
+         danger            #D06A63
+   ============================================================================================ -->
+<section class="theme-block">
+  <div class="theme-eyebrow">Direction 01</div>
+  <div class="theme-title">Editorial Slate</div>
+  <div class="theme-register">"quiet, editorial confidence — like a well-made print travel journal"</div>
+
+  <div class="chip-section-label">Light tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#F7F4EF"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#F7F4EF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#FFFFFF"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#FFFFFF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#2B2620"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#2B2620</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#6B6358"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#6B6358</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#8A4B32"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#8A4B32</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#4B5D67"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#4B5D67</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#3F6B4A"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#3F6B4A</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#A8752E"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#A8752E</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#9B3A34"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#9B3A34</span></span></div>
+  </div>
+
+  <div class="chip-section-label">Dark tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#1C1815"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#1C1815</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#262019"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#262019</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#F2ECE3"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#F2ECE3</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B3A99B"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#B3A99B</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#C97A54"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#C97A54</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#7C97A0"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#7C97A0</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#6FA37C"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#6FA37C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#D3A24F"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#D3A24F</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#D06A63"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#D06A63</span></span></div>
+  </div>
+
+  <div class="modes-row">
+    <div class="mode-panel" style="background:#F7F4EF;
+      --surface-raised:#FFFFFF; --text-primary:#2B2620; --text-secondary:#6B6358;
+      --accent-primary:#8A4B32; --accent-secondary:#4B5D67; --success:#3F6B4A; --warning:#A8752E;
+      --success-rgb:63,107,74; --warning-rgb:168,117,46; --accent2-rgb:75,93,103; --border-rgb:107,99,88;">
+      <div class="mode-label" style="color:#6B6358;"><span class="dot" style="background:#8A4B32;"></span>Light mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+    <div class="mode-panel" style="background:#1C1815;
+      --surface-raised:#262019; --text-primary:#F2ECE3; --text-secondary:#B3A99B;
+      --accent-primary:#C97A54; --accent-secondary:#7C97A0; --success:#6FA37C; --warning:#D3A24F;
+      --success-rgb:111,163,124; --warning-rgb:211,162,79; --accent2-rgb:124,151,160; --border-rgb:179,169,155;">
+      <div class="mode-label" style="color:#B3A99B;"><span class="dot" style="background:#C97A54;"></span>Dark mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================================================
+     THEME 2 — TECHNICAL TRUST
+     Register: crisp, technical trust — like a flight-ops dashboard built by people who ship.
+
+     PALETTE:
+       LIGHT
+         surface-base      #F2F4F7
+         surface-raised    #FFFFFF
+         text-primary      #131B2C
+         text-secondary    #5A6472
+         accent-primary    #2454B0   controlled blue (not neon)
+         accent-secondary  #4B7A8C   steel teal
+         success           #1F7A54
+         warning           #B4790A
+         danger            #B0362E
+       DARK
+         surface-base      #0B1220
+         surface-raised    #121B2E
+         text-primary      #E7ECF3
+         text-secondary    #8D99AD
+         accent-primary    #5B8DEF
+         accent-secondary  #6FA8BC
+         success           #45B285
+         warning           #E0A63C
+         danger            #E0625A
+   ============================================================================================ -->
+<section class="theme-block">
+  <div class="theme-eyebrow">Direction 02</div>
+  <div class="theme-title">Technical Trust</div>
+  <div class="theme-register">"crisp, technical trust — instrumentation, not decoration"</div>
+
+  <div class="chip-section-label">Light tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#F2F4F7"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#F2F4F7</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#FFFFFF"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#FFFFFF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#131B2C"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#131B2C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#5A6472"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#5A6472</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#2454B0"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#2454B0</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#4B7A8C"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#4B7A8C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#1F7A54"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#1F7A54</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B4790A"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#B4790A</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B0362E"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#B0362E</span></span></div>
+  </div>
+
+  <div class="chip-section-label">Dark tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#0B1220"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#0B1220</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#121B2E"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#121B2E</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#E7ECF3"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#E7ECF3</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#8D99AD"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#8D99AD</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#5B8DEF"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#5B8DEF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#6FA8BC"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#6FA8BC</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#45B285"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#45B285</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#E0A63C"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#E0A63C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#E0625A"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#E0625A</span></span></div>
+  </div>
+
+  <div class="modes-row">
+    <div class="mode-panel" style="background:#F2F4F7;
+      --surface-raised:#FFFFFF; --text-primary:#131B2C; --text-secondary:#5A6472;
+      --accent-primary:#2454B0; --accent-secondary:#4B7A8C; --success:#1F7A54; --warning:#B4790A;
+      --success-rgb:31,122,84; --warning-rgb:180,121,10; --accent2-rgb:75,122,140; --border-rgb:90,100,114;">
+      <div class="mode-label" style="color:#5A6472;"><span class="dot" style="background:#2454B0;"></span>Light mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+    <div class="mode-panel" style="background:#0B1220;
+      --surface-raised:#121B2E; --text-primary:#E7ECF3; --text-secondary:#8D99AD;
+      --accent-primary:#5B8DEF; --accent-secondary:#6FA8BC; --success:#45B285; --warning:#E0A63C;
+      --success-rgb:69,178,133; --warning-rgb:224,166,60; --accent2-rgb:111,168,188; --border-rgb:141,153,173;">
+      <div class="mode-label" style="color:#8D99AD;"><span class="dot" style="background:#5B8DEF;"></span>Dark mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================================================
+     THEME 3 — MINIMAL NEUTRAL
+     Register: restrained, almost architectural minimalism — near-monochrome, one quiet accent.
+
+     PALETTE:
+       LIGHT
+         surface-base      #FAFAF9
+         surface-raised    #FFFFFF
+         text-primary      #1A1A19
+         text-secondary    #7A7873
+         accent-primary    #43474D   graphite blue-gray
+         accent-secondary  #8A8378   warm taupe
+         success           #3D7A5C
+         warning           #96702E
+         danger            #99423A
+       DARK
+         surface-base      #141413
+         surface-raised    #1D1D1B
+         text-primary      #EDEDEA
+         text-secondary    #9C978D
+         accent-primary    #A9AFB8
+         accent-secondary  #B9AE9C
+         success           #6FA98A
+         warning           #C79A56
+         danger            #C97169
+   ============================================================================================ -->
+<section class="theme-block">
+  <div class="theme-eyebrow">Direction 03</div>
+  <div class="theme-title">Minimal Neutral</div>
+  <div class="theme-register">"restrained, almost architectural — the interface gets out of the way"</div>
+
+  <div class="chip-section-label">Light tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#FAFAF9"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#FAFAF9</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#FFFFFF"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#FFFFFF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#1A1A19"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#1A1A19</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#7A7873"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#7A7873</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#43474D"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#43474D</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#8A8378"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#8A8378</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#3D7A5C"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#3D7A5C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#96702E"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#96702E</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#99423A"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#99423A</span></span></div>
+  </div>
+
+  <div class="chip-section-label">Dark tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#141413"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#141413</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#1D1D1B"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#1D1D1B</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#EDEDEA"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#EDEDEA</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#9C978D"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#9C978D</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#A9AFB8"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#A9AFB8</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B9AE9C"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#B9AE9C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#6FA98A"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#6FA98A</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#C79A56"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#C79A56</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#C97169"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#C97169</span></span></div>
+  </div>
+
+  <div class="modes-row">
+    <div class="mode-panel" style="background:#FAFAF9;
+      --surface-raised:#FFFFFF; --text-primary:#1A1A19; --text-secondary:#7A7873;
+      --accent-primary:#43474D; --accent-secondary:#8A8378; --success:#3D7A5C; --warning:#96702E;
+      --success-rgb:61,122,92; --warning-rgb:150,112,46; --accent2-rgb:138,131,120; --border-rgb:122,120,115;">
+      <div class="mode-label" style="color:#7A7873;"><span class="dot" style="background:#43474D;"></span>Light mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+    <div class="mode-panel" style="background:#141413;
+      --surface-raised:#1D1D1B; --text-primary:#EDEDEA; --text-secondary:#9C978D;
+      --accent-primary:#A9AFB8; --accent-secondary:#B9AE9C; --success:#6FA98A; --warning:#C79A56;
+      --success-rgb:111,169,138; --warning-rgb:199,154,86; --accent2-rgb:185,174,156; --border-rgb:156,151,141;">
+      <div class="mode-label" style="color:#9C978D;"><span class="dot" style="background:#A9AFB8;"></span>Dark mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================================================
+     THEME 4 — CONFIDENT INK
+     Register: assured, deliberate, "we've got this" — deep ink navy with a controlled bold accent.
+
+     PALETTE:
+       LIGHT
+         surface-base      #EEF1F6
+         surface-raised    #FFFFFF
+         text-primary      #0B1233
+         text-secondary    #4A5170
+         accent-primary    #12306B   deep ink navy / cobalt
+         accent-secondary  #0E7C86   deep teal
+         success           #0E7A4F
+         warning           #B36A00
+         danger            #B0242E
+       DARK
+         surface-base      #060A1A
+         surface-raised    #0E1530
+         text-primary      #E9ECF7
+         text-secondary    #9198B8
+         accent-primary    #5779D6
+         accent-secondary  #29AEBC
+         success           #38B27D
+         warning           #E39A2E
+         danger            #E5535C
+   ============================================================================================ -->
+<section class="theme-block">
+  <div class="theme-eyebrow">Direction 04</div>
+  <div class="theme-title">Confident Ink</div>
+  <div class="theme-register">"assured and deliberate — a private bank, not a booking widget"</div>
+
+  <div class="chip-section-label">Light tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#EEF1F6"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#EEF1F6</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#FFFFFF"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#FFFFFF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#0B1233"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#0B1233</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#4A5170"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#4A5170</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#12306B"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#12306B</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#0E7C86"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#0E7C86</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#0E7A4F"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#0E7A4F</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B36A00"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#B36A00</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B0242E"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#B0242E</span></span></div>
+  </div>
+
+  <div class="chip-section-label">Dark tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#060A1A"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#060A1A</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#0E1530"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#0E1530</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#E9ECF7"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#E9ECF7</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#9198B8"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#9198B8</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#5779D6"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#5779D6</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#29AEBC"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#29AEBC</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#38B27D"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#38B27D</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#E39A2E"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#E39A2E</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#E5535C"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#E5535C</span></span></div>
+  </div>
+
+  <div class="modes-row">
+    <div class="mode-panel" style="background:#EEF1F6;
+      --surface-raised:#FFFFFF; --text-primary:#0B1233; --text-secondary:#4A5170;
+      --accent-primary:#12306B; --accent-secondary:#0E7C86; --success:#0E7A4F; --warning:#B36A00;
+      --success-rgb:14,122,79; --warning-rgb:179,106,0; --accent2-rgb:14,124,134; --border-rgb:74,81,112;">
+      <div class="mode-label" style="color:#4A5170;"><span class="dot" style="background:#12306B;"></span>Light mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+    <div class="mode-panel" style="background:#060A1A;
+      --surface-raised:#0E1530; --text-primary:#E9ECF7; --text-secondary:#9198B8;
+      --accent-primary:#5779D6; --accent-secondary:#29AEBC; --success:#38B27D; --warning:#E39A2E;
+      --success-rgb:56,178,125; --warning-rgb:227,154,46; --accent2-rgb:41,174,188; --border-rgb:145,152,184;">
+      <div class="mode-label" style="color:#9198B8;"><span class="dot" style="background:#5779D6;"></span>Dark mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================================================
+     THEME 5 — WARM STONE
+     Register: grounded, earthy calm — terrain and materials, not tropical or playful.
+
+     PALETTE:
+       LIGHT
+         surface-base      #F5F1EA
+         surface-raised    #FFFFFF
+         text-primary      #2E2A22
+         text-secondary    #776E5E
+         accent-primary    #6B5842   deep clay / umber
+         accent-secondary  #5C7267   muted sage
+         success           #4C7A52
+         warning           #A87A2E
+         danger            #9C4638
+       DARK
+         surface-base      #1B1712
+         surface-raised    #24201A
+         text-primary      #EFE8DC
+         text-secondary    #AB9F8B
+         accent-primary    #B08F68
+         accent-secondary  #8AA394
+         success           #7CA983
+         warning           #CBA05C
+         danger            #C97564
+   ============================================================================================ -->
+<section class="theme-block">
+  <div class="theme-eyebrow">Direction 05</div>
+  <div class="theme-title">Warm Stone</div>
+  <div class="theme-register">"grounded, earthy calm — terrain and materials, not tropical postcard"</div>
+
+  <div class="chip-section-label">Light tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#F5F1EA"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#F5F1EA</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#FFFFFF"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#FFFFFF</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#2E2A22"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#2E2A22</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#776E5E"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#776E5E</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#6B5842"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#6B5842</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#5C7267"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#5C7267</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#4C7A52"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#4C7A52</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#A87A2E"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#A87A2E</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#9C4638"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#9C4638</span></span></div>
+  </div>
+
+  <div class="chip-section-label">Dark tokens</div>
+  <div class="chip-row">
+    <div class="chip"><span class="swatch" style="background:#1B1712"></span><span class="chip-text"><strong>surface-base</strong><span class="role">page backdrop</span><span class="hex">#1B1712</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#24201A"></span><span class="chip-text"><strong>surface-raised</strong><span class="role">card / panel</span><span class="hex">#24201A</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#EFE8DC"></span><span class="chip-text"><strong>text-primary</strong><span class="role">headings, values</span><span class="hex">#EFE8DC</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#AB9F8B"></span><span class="chip-text"><strong>text-secondary</strong><span class="role">meta, captions</span><span class="hex">#AB9F8B</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#B08F68"></span><span class="chip-text"><strong>accent-primary</strong><span class="role">brand, CTA</span><span class="hex">#B08F68</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#8AA394"></span><span class="chip-text"><strong>accent-secondary</strong><span class="role">support accent</span><span class="hex">#8AA394</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#7CA983"></span><span class="chip-text"><strong>success</strong><span class="role">"confirmed"</span><span class="hex">#7CA983</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#CBA05C"></span><span class="chip-text"><strong>warning</strong><span class="role">stage-gate / price alert</span><span class="hex">#CBA05C</span></span></div>
+    <div class="chip"><span class="swatch" style="background:#C97564"></span><span class="chip-text"><strong>danger</strong><span class="role">disruption detected</span><span class="hex">#C97564</span></span></div>
+  </div>
+
+  <div class="modes-row">
+    <div class="mode-panel" style="background:#F5F1EA;
+      --surface-raised:#FFFFFF; --text-primary:#2E2A22; --text-secondary:#776E5E;
+      --accent-primary:#6B5842; --accent-secondary:#5C7267; --success:#4C7A52; --warning:#A87A2E;
+      --success-rgb:76,122,82; --warning-rgb:168,122,46; --accent2-rgb:92,114,103; --border-rgb:119,110,94;">
+      <div class="mode-label" style="color:#776E5E;"><span class="dot" style="background:#6B5842;"></span>Light mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+    <div class="mode-panel" style="background:#1B1712;
+      --surface-raised:#24201A; --text-primary:#EFE8DC; --text-secondary:#AB9F8B;
+      --accent-primary:#B08F68; --accent-secondary:#8AA394; --success:#7CA983; --warning:#CBA05C;
+      --success-rgb:124,169,131; --warning-rgb:203,160,92; --accent2-rgb:138,163,148; --border-rgb:171,159,139;">
+      <div class="mode-label" style="color:#AB9F8B;"><span class="dot" style="background:#B08F68;"></span>Dark mode</div>
+      <div class="trip-card">
+        <div class="trip-card-top">
+          <div><div class="trip-name">Iceland, Aug 2026</div><div class="trip-dates">Aug 14 – Aug 22 · 5 travelers</div></div>
+          <div class="badge-confirmed">3/5 confirmed</div>
+        </div>
+        <div class="status-line">3 of 5 confirmed</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="stage-gate"><span class="stage-dot"></span>Awaiting Marcus's answer</div>
+        <div class="tag-row"><span class="tag">Flights</span><span class="tag">Hotels</span><span class="tag">Activities</span></div>
+        <div class="trip-footer"><span class="trip-cta">View itinerary →</span><span class="trip-meta">Updated 2h ago</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!--
+  DIRECTION: Precision Grid (crisp technical trust)
+  Rationale: Light mode forward, built on a visible thin-line grid with tabular numerals and exact
+  alignment — evokes a well-built spec sheet or flight manifest, where nothing is decorative and every
+  number lines up. Calm is expressed as legibility and order: a single blue accent marks the one thing
+  needing action, everything else sits in disciplined black-and-gray.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Direction: Precision Grid</title>
+<style>
+  /*
+    PALETTE (Precision Grid)
+    --bg:        #FFFFFF   page backdrop
+    --panel:     #FFFFFF   card surface
+    --line:      #DDE1E6   grid / border lines
+    --line-soft: #EEF0F3   faint interior dividers
+    --ink:       #12161C   primary text (near-black, cool)
+    --ink-soft:  #4B5563   secondary text
+    --ink-faint: #8A94A3   tertiary / meta text
+    --accent:    #2954E8   action / stage-gate accent (single blue)
+    --ok:        #1B7A54   confirmed (deep green, used only as small pill)
+    --amber:     #B7791F   pending (used only as small pill)
+    --mono:      ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace
+    --sans:      ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif
+  */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E7EAEE;
+    font-family: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif;
+    padding: 40px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 36px;
+  }
+  .caption { color: #4B5563; font-size: 13px; max-width: 900px; text-align: center; line-height: 1.5; }
+  .browser {
+    width: 1080px; max-width: 100%; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(18,22,28,0.16); border: 1px solid #D2D7DD;
+  }
+  .chrome {
+    background: #F5F6F8; padding: 10px 14px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #DDE1E6;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #C6CBD2; background: #fff; }
+  .url {
+    margin-left: 12px; background: #fff; color: #8A94A3; font-family: ui-monospace, monospace;
+    font-size: 11.5px; padding: 5px 12px; border-radius: 4px; flex: 1; max-width: 320px; border: 1px solid #DDE1E6;
+  }
+  .app { background: #FFFFFF; color: #12161C; min-height: 660px; }
+  .main { padding: 0; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 26px 32px 18px; border-bottom: 1px solid #DDE1E6;
+  }
+  .trip-name { font-size: 24px; font-weight: 700; letter-spacing: -0.015em; }
+  .trip-code { font-family: ui-monospace, monospace; font-size: 11.5px; color: #8A94A3; margin-top: 5px; letter-spacing: 0.03em; }
+  .members { display: flex; gap: 6px; }
+  .members span {
+    width: 24px; height: 24px; border-radius: 3px; background: #F5F6F8; border: 1px solid #DDE1E6;
+    display: flex; align-items: center; justify-content: center; font-size: 9.5px; color: #4B5563;
+    font-family: ui-monospace, monospace;
+  }
+
+  .datastrip {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    border-bottom: 1px solid #DDE1E6;
+  }
+  .dcell { padding: 20px 32px; border-right: 1px solid #DDE1E6; }
+  .dcell:last-child { border-right: none; }
+  .dcell .label {
+    font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #8A94A3; margin-bottom: 10px;
+    font-family: ui-monospace, monospace;
+  }
+  .dcell .value { font-size: 26px; font-weight: 700; font-family: ui-monospace, monospace; letter-spacing: -0.02em; }
+  .dcell .value .of { color: #8A94A3; font-weight: 500; font-size: 16px; }
+  .dcell .sub { font-size: 12.5px; color: #4B5563; margin-top: 8px; line-height: 1.5; }
+  .dcell .sub.accent { color: #2954E8; font-weight: 600; }
+  .dcell .time { font-family: ui-monospace, monospace; font-size: 11px; color: #8A94A3; margin-top: 4px; display:block; }
+  .ruler { height: 3px; background: #EEF0F3; margin-top: 12px; position: relative; }
+  .ruler .fill { position: absolute; left:0; top:0; bottom:0; background: #1B7A54; width: 60%; }
+  .ruler .mark { position: absolute; top: -3px; width: 1px; height: 9px; background: #C6CBD2; }
+
+  .section-head {
+    padding: 20px 32px 10px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8A94A3;
+    font-family: ui-monospace, monospace;
+  }
+  .grid4 {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    border-top: 1px solid #DDE1E6; border-left: 1px solid #DDE1E6; margin: 0 32px 4px;
+  }
+  .navcard { border-right: 1px solid #DDE1E6; border-bottom: 1px solid #DDE1E6; padding: 16px 18px; }
+  .navcard .head { font-size: 12.5px; font-weight: 600; color: #12161C; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;}
+  .navcard .stat { font-size: 19px; font-weight: 700; font-family: ui-monospace, monospace; }
+  .navcard .meta { font-size: 11px; color: #8A94A3; margin-top: 4px; font-family: ui-monospace, monospace; }
+  .flag { width: 6px; height: 6px; border-radius: 50%; background: #2954E8; }
+
+  .inset {
+    margin: 18px 32px 0; border: 1px dashed #C6CBD2; border-radius: 6px; padding: 14px 16px;
+    font-size: 12.5px; color: #4B5563; line-height: 1.55;
+  }
+  .inset .tag {
+    font-family: ui-monospace, monospace; font-size: 10px; color: #8A94A3; border: 1px solid #DDE1E6;
+    border-radius: 3px; padding: 2px 6px; margin-right: 8px;
+  }
+
+  /* Secondary: Expense Log ledger */
+  .sec-title { padding: 30px 32px 4px; font-size: 18px; font-weight: 700; }
+  .sec-sub { padding: 0 32px 16px; font-size: 12.5px; color: #8A94A3; }
+  .ledger { width: 100%; border-collapse: collapse; margin: 0 0 28px; }
+  .ledger th {
+    text-align: left; font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: #8A94A3;
+    padding: 8px 32px; border-top: 1px solid #DDE1E6; border-bottom: 1px solid #DDE1E6; font-weight: 500;
+    font-family: ui-monospace, monospace; background: #F9FAFB;
+  }
+  .ledger td { padding: 12px 32px; border-bottom: 1px solid #EEF0F3; font-size: 13px; }
+  .ledger td.num { font-family: ui-monospace, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+  .ledger tr.total td { font-weight: 700; border-top: 2px solid #12161C; border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div class="caption">Direction 3 / Precision Grid — light mode, visible thin-line grid, tabular monospace numerals, single blue accent for the one item needing action.</div>
+
+<div class="browser">
+  <div class="chrome">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+  </div>
+  <div class="app">
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="trip-name">Iceland, August 2026</div>
+          <div class="trip-code">TRIP-0142 &middot; AUG 14&ndash;22 &middot; RING ROAD &middot; 4 MEMBERS</div>
+        </div>
+        <div class="members"><span>YOU</span><span>MC</span><span>PR</span><span>SJ</span></div>
+      </div>
+
+      <div class="datastrip">
+        <div class="dcell">
+          <div class="label">Confirmations</div>
+          <div class="value">3 <span class="of">/ 5</span></div>
+          <div class="ruler"><div class="fill"></div></div>
+          <div class="sub">Flights, cabin, rental car locked</div>
+        </div>
+        <div class="dcell">
+          <div class="label">Stage Gate</div>
+          <div class="value" style="font-size:16px;">Awaiting Marcus</div>
+          <div class="sub accent">Blue Lagoon slot &mdash; AM / PM choice</div>
+          <span class="time">NUDGE SENT 18H AGO</span>
+        </div>
+        <div class="dcell">
+          <div class="label">Itinerary</div>
+          <div class="value" style="font-size:16px;">Draft: v1</div>
+          <div class="sub">Days 1&ndash;9 generated, needs review</div>
+          <span class="time">GENERATED 2D AGO</span>
+        </div>
+      </div>
+
+      <div class="section-head">Trip Sections</div>
+      <div class="grid4">
+        <div class="navcard">
+          <div class="head">Thread <span class="flag"></span></div>
+          <div class="stat">12</div>
+          <div class="meta">MSGS &middot; 4 UNREAD</div>
+        </div>
+        <div class="navcard">
+          <div class="head">Itinerary</div>
+          <div class="stat">D1&ndash;9</div>
+          <div class="meta">DRAFT &middot; V1</div>
+        </div>
+        <div class="navcard">
+          <div class="head">Tracker <span class="flag"></span></div>
+          <div class="stat">3/5</div>
+          <div class="meta">1 GATE OPEN</div>
+        </div>
+        <div class="navcard">
+          <div class="head">Expense Log</div>
+          <div class="stat">$2,410</div>
+          <div class="meta">4 PAYERS</div>
+        </div>
+      </div>
+
+      <div class="inset">
+        <span class="tag">EARLY STATE</span>Pre-confirmation, the same grid reports <b>0 / 6</b> in the first
+        cell, an empty Stage Gate cell (&ldquo;No gate open&rdquo;), and <b>Itinerary: not started</b> &mdash;
+        identical structure, zeroed values, no blue accent until something needs a decision.
+      </div>
+
+      <div class="sec-title">Secondary Screen &mdash; Expense Log</div>
+      <div class="sec-sub">TRACKED $2,410.00 ACROSS 4 MEMBERS &middot; LAST ENTRY 3H AGO</div>
+      <table class="ledger">
+        <tr><th>Item</th><th>Paid by</th><th style="text-align:right">Amount</th></tr>
+        <tr><td>Flights &mdash; KEF round trip</td><td>You</td><td class="num">$1,840.00</td></tr>
+        <tr><td>Ring Road rental (4x4)</td><td>Sam</td><td class="num">$610.00</td></tr>
+        <tr><td>Vík cabin, 3 nights</td><td>Priya</td><td class="num">$540.00</td></tr>
+        <tr class="total"><td colspan="2">Total tracked</td><td class="num">$2,410.00</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

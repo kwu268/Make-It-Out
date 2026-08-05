@@ -1,0 +1,297 @@
+<!--
+  FINAL BLEND PREVIEW
+  Palette: Warm Stone family (Direction 05) + Minimal Neutral's restraint (Direction 03) --
+  earthy clay/sage hues pulled back toward near-monochrome graphite so the warmth reads as
+  quiet material calm, not a saturated "travel brochure" palette.
+  Layout/personality: Quiet Operator (Direction 1) -- dark instrument-panel density, monospace
+  numerals, hairline dividers, one slow-pulse dot as the only motion. Shown here in BOTH modes
+  (dark-first) since both are in scope.
+  Tracker section reflects the corrected data model: individual Confirmations of the same item
+  type (e.g. each Member's own flight) group into one expandable row; shared Confirmations
+  (Airbnb, rental car) always show as their own single row.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Final Blend Preview</title>
+<style>
+  :root {
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0c0c0d;
+    font-family: var(--sans);
+    padding: 40px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+  .caption {
+    color: #9a9a9a; font-size: 13px; max-width: 1000px; text-align: center;
+    line-height: 1.5; margin-bottom: 8px;
+  }
+  .caption b { color: #dcdcdc; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+
+  /* ---- DARK mode token set ---- */
+  .theme-dark {
+    --surface-base:   #171512;
+    --surface-raised: #201E1A;
+    --surface-2:      #262219;
+    --line:           #332E24;
+    --line-soft:      #2A2620;
+    --text-primary:   #EEEAE3;
+    --text-secondary: #A39B8C;
+    --text-faint:     #6E6656;
+    --accent:         #AC9F8E; /* restrained warm-stone accent */
+    --accent-2:       #A1A898; /* muted sage-taupe support */
+    --success:        #75A986;
+    --warning:        #C99D59;
+    --danger:         #C97366;
+  }
+  /* ---- LIGHT mode token set ---- */
+  .theme-light {
+    --surface-base:   #F5F3EE;
+    --surface-raised: #FFFFFF;
+    --surface-2:      #EFECE4;
+    --line:           #E1DCD1;
+    --line-soft:      #EAE6DC;
+    --text-primary:   #232019;
+    --text-secondary: #7A7368;
+    --text-faint:     #A39B8C;
+    --accent:         #574F47; /* restrained warm-stone accent */
+    --accent-2:       #737B6F; /* muted sage-taupe support */
+    --success:        #447A57;
+    --warning:        #9E752E;
+    --danger:         #9A4439;
+  }
+
+  .browser {
+    width: 560px; max-width: 100%; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 1px solid var(--line);
+  }
+  .chrome {
+    background: var(--surface-2); padding: 9px 12px; display: flex; align-items: center; gap: 7px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; opacity: 0.5; }
+  .dot.r { background: #c0463c; } .dot.y { background: #c99d3c; } .dot.g { background: #4a9c6e; }
+  .url {
+    margin-left: 10px; background: var(--surface-base); color: var(--text-faint);
+    font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 5px; flex: 1;
+  }
+  .app { background: var(--surface-base); color: var(--text-primary); min-height: 560px; }
+  .mode-tag {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-faint); text-align: center; padding: 10px 0 4px;
+  }
+  .main { padding: 20px 20px 24px; }
+  .topline { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .trip-name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .trip-meta { color: var(--text-faint); font-size: 11px; font-family: var(--mono); margin-top: 3px; }
+
+  .synth {
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin-bottom: 16px;
+  }
+  .synth .cell { padding: 0 14px; border-left: 1px solid var(--line-soft); }
+  .synth .cell:first-child { border-left: none; padding-left: 0; }
+  .cell .label {
+    font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint);
+    margin-bottom: 6px; font-family: var(--mono);
+  }
+  .cell .value { font-size: 16px; font-weight: 600; font-family: var(--mono); }
+  .cell .value.accent { color: var(--success); }
+  .cell .sub { font-size: 10.5px; color: var(--text-secondary); margin-top: 5px; line-height: 1.4; }
+  .pulse {
+    display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--warning);
+    margin-right: 5px; vertical-align: middle; box-shadow: 0 0 0 3px rgba(201,157,89,0.18);
+  }
+  .stage-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--warning); margin-top: 4px; }
+  .stage-row .time { color: var(--text-faint); }
+  .bar-track { height: 4px; background: var(--line-soft); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--success); width: 60%; }
+
+  .section-label {
+    font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-faint);
+    margin: 18px 0 8px; font-family: var(--mono);
+  }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th {
+    text-align: left; font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--text-faint); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono);
+  }
+  .table td { padding: 9px 8px; border-bottom: 1px solid var(--line-soft); font-size: 12px; }
+  .table tr.expandable td { color: var(--text-primary); font-weight: 500; }
+  .table tr.child td { color: var(--text-secondary); font-size: 11px; padding-left: 20px; }
+  .table tr.child .idot { color: var(--text-faint); margin-right: 6px; }
+  .pill { font-size: 9px; padding: 2px 7px; border-radius: 20px; font-family: var(--mono); }
+  .pill.ok { background: rgba(117,169,134,0.16); color: var(--success); }
+  .pill.pending { background: rgba(201,157,89,0.16); color: var(--warning); }
+  .cost { font-family: var(--mono); color: var(--text-secondary); }
+  .chev { color: var(--text-faint); font-family: var(--mono); font-size: 10px; }
+
+  .accordion { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .acc-item + .acc-item { border-top: 1px solid var(--line-soft); }
+  .acc-head {
+    display: flex; align-items: center; gap: 8px; padding: 11px 14px;
+    background: var(--surface-raised); font-size: 12.5px; font-weight: 500; color: var(--text-primary);
+    cursor: pointer;
+  }
+  .acc-head .chev { width: 10px; }
+  .acc-meta { margin-left: auto; font-size: 10.5px; color: var(--text-faint); font-weight: 400; font-family: var(--mono); }
+  .acc-item.expanded .acc-head { background: var(--surface-2); }
+  .acc-body { padding: 0 14px 12px; background: var(--surface-raised); }
+  .acc-body .table { margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="caption">
+  <b>Final blend, v2</b> -- Warm Stone (05) hues pulled back toward Minimal Neutral (03) restraint, applied to the
+  Quiet Operator (1) layout. Overview now shows collapsed accordion cards for Thread / Itinerary / Tracker / Expense
+  Log by default (summary line + count only) instead of dumping full detail inline -- Tracker is shown expanded
+  here only to demonstrate its content; the other three would be collapsed like this in the real default state.
+</div>
+
+<div class="row">
+
+  <div>
+    <div class="mode-tag">Dark (default)</div>
+    <div class="browser theme-dark">
+      <div class="chrome">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+      </div>
+      <div class="app">
+        <div class="main">
+          <div class="topline">
+            <div>
+              <div class="trip-name">Iceland, August 2026</div>
+              <div class="trip-meta">AUG 14&ndash;22 &middot; 9 DAYS &middot; RING ROAD</div>
+            </div>
+          </div>
+          <div class="synth">
+            <div class="cell">
+              <div class="label">Confirmations</div>
+              <div class="value accent">3 <span style="color:var(--text-faint);font-weight:400;">/ 5</span></div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="sub">Rental car, cabin locked</div>
+            </div>
+            <div class="cell">
+              <div class="label">Stage Gate</div>
+              <div class="stage-row"><span class="pulse"></span>Awaiting Marcus&rsquo;s answer</div>
+              <div class="sub">Blue Lagoon slot<br><span class="time">Nudge sent 18h ago</span></div>
+            </div>
+            <div class="cell">
+              <div class="label">Itinerary</div>
+              <div class="value" style="font-size:13px;font-weight:600;">First draft ready</div>
+              <div class="sub">Needs your review<br><span class="time">2 days ago</span></div>
+            </div>
+          </div>
+          <div class="section-label">Trip Sections</div>
+          <div class="accordion">
+            <div class="acc-item">
+              <div class="acc-head"><span class="chev">&#9656;</span> Thread <span class="acc-meta">12 msgs &middot; Priya, 40m ago</span></div>
+            </div>
+            <div class="acc-item">
+              <div class="acc-head"><span class="chev">&#9656;</span> Itinerary <span class="acc-meta">Day 1&ndash;9 draft &middot; awaiting review</span></div>
+            </div>
+            <div class="acc-item expanded">
+              <div class="acc-head"><span class="chev">&#9662;</span> Trip Tracker <span class="acc-meta">3/5 confirmed &middot; 1 gate open</span></div>
+              <div class="acc-body">
+                <table class="table">
+                  <tr><th>Item</th><th>Status</th><th>Cost</th></tr>
+                  <tr class="expandable"><td><span class="chev">&#9662;</span> Flights (individual, 4 members)</td><td><span class="pill pending">3/4 confirmed</span></td><td class="cost">$1,220 total</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>You &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$310</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>Priya &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$295</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>Sam &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$305</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>Marcus &mdash; KEF round trip</td><td><span class="pill pending">PENDING</span></td><td class="cost">&mdash;</td></tr>
+                  <tr><td>Ring Road rental (4x4) <span style="font-size:9px;color:var(--text-faint);">shared</span></td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$610</td></tr>
+                  <tr><td>V&iacute;k cabin, 3 nights <span style="font-size:9px;color:var(--text-faint);">shared</span></td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$540</td></tr>
+                </table>
+              </div>
+            </div>
+            <div class="acc-item">
+              <div class="acc-head"><span class="chev">&#9656;</span> Expense Log <span class="acc-meta">$2,410 &middot; 4 members</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="mode-tag">Light</div>
+    <div class="browser theme-light">
+      <div class="chrome">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+      </div>
+      <div class="app">
+        <div class="main">
+          <div class="topline">
+            <div>
+              <div class="trip-name">Iceland, August 2026</div>
+              <div class="trip-meta">AUG 14&ndash;22 &middot; 9 DAYS &middot; RING ROAD</div>
+            </div>
+          </div>
+          <div class="synth">
+            <div class="cell">
+              <div class="label">Confirmations</div>
+              <div class="value accent">3 <span style="color:var(--text-faint);font-weight:400;">/ 5</span></div>
+              <div class="bar-track"><div class="bar-fill"></div></div>
+              <div class="sub">Rental car, cabin locked</div>
+            </div>
+            <div class="cell">
+              <div class="label">Stage Gate</div>
+              <div class="stage-row"><span class="pulse"></span>Awaiting Marcus&rsquo;s answer</div>
+              <div class="sub">Blue Lagoon slot<br><span class="time">Nudge sent 18h ago</span></div>
+            </div>
+            <div class="cell">
+              <div class="label">Itinerary</div>
+              <div class="value" style="font-size:13px;font-weight:600;">First draft ready</div>
+              <div class="sub">Needs your review<br><span class="time">2 days ago</span></div>
+            </div>
+          </div>
+          <div class="section-label">Trip Sections</div>
+          <div class="accordion">
+            <div class="acc-item">
+              <div class="acc-head"><span class="chev">&#9656;</span> Thread <span class="acc-meta">12 msgs &middot; Priya, 40m ago</span></div>
+            </div>
+            <div class="acc-item">
+              <div class="acc-head"><span class="chev">&#9656;</span> Itinerary <span class="acc-meta">Day 1&ndash;9 draft &middot; awaiting review</span></div>
+            </div>
+            <div class="acc-item expanded">
+              <div class="acc-head"><span class="chev">&#9662;</span> Trip Tracker <span class="acc-meta">3/5 confirmed &middot; 1 gate open</span></div>
+              <div class="acc-body">
+                <table class="table">
+                  <tr><th>Item</th><th>Status</th><th>Cost</th></tr>
+                  <tr class="expandable"><td><span class="chev">&#9662;</span> Flights (individual, 4 members)</td><td><span class="pill pending">3/4 confirmed</span></td><td class="cost">$1,220 total</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>You &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$310</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>Priya &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$295</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>Sam &mdash; KEF round trip</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$305</td></tr>
+                  <tr class="child"><td><span class="idot">&middot;</span>Marcus &mdash; KEF round trip</td><td><span class="pill pending">PENDING</span></td><td class="cost">&mdash;</td></tr>
+                  <tr><td>Ring Road rental (4x4) <span style="font-size:9px;color:var(--text-faint);">shared</span></td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$610</td></tr>
+                  <tr><td>V&iacute;k cabin, 3 nights <span style="font-size:9px;color:var(--text-faint);">shared</span></td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$540</td></tr>
+                </table>
+              </div>
+            </div>
+            <div class="acc-item">
+              <div class="acc-head"><span class="chev">&#9656;</span> Expense Log <span class="acc-meta">$2,410 &middot; 4 members</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

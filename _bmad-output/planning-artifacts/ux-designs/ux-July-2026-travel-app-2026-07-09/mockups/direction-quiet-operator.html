@@ -1,0 +1,308 @@
+<!--
+  DIRECTION: Quiet Operator (dense dashboard)
+  Rationale: A dark, instrument-panel read for people who check this the way they check a flight
+  status board — dense data, monospace numerals, hairline dividers, no ornament. Calm expressed as
+  precision and restraint rather than warmth; a single slow-pulsing dot is the only motion cue,
+  implying "this is live" without ever feeling busy or gamified.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Direction: Quiet Operator</title>
+<style>
+  /*
+    PALETTE (Quiet Operator)
+    --bg:        #0B0D10   page backdrop
+    --panel:     #121519   card / panel surface
+    --panel-2:   #171B20   raised panel (nav cards, table rows alt)
+    --line:      #262B31   hairline borders
+    --line-soft: #1D2126   subtle dividers
+    --ink:       #E7EAEE   primary text
+    --ink-dim:   #9AA3AD   secondary text
+    --ink-faint: #5B6570   tertiary / meta text
+    --accent:    #7DD3C0   confirmed / positive (muted teal, not neon)
+    --amber:     #E3B341   pending / awaiting action
+    --red:       #E0685A   overdue / blocked (used sparingly)
+    --mono:      ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace
+    --sans:      ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif
+  */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #05070a;
+    font-family: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+  .caption {
+    color: #7a8794;
+    font-size: 13px;
+    max-width: 900px;
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+  .browser {
+    width: 1080px;
+    max-width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+    border: 1px solid #1c2127;
+  }
+  .chrome {
+    background: #14171b;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #1c2127;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #4a3336; }
+  .dot.y { background: #4a4433; }
+  .dot.g { background: #33403a; }
+  .url {
+    margin-left: 12px;
+    background: #0d0f12;
+    color: #5b6570;
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    flex: 1;
+    max-width: 320px;
+  }
+  .app {
+    background: #0B0D10;
+    color: #E7EAEE;
+    min-height: 640px;
+  }
+  /* ---- App shell ---- */
+  .shell { display: flex; min-height: 640px; }
+  .rail {
+    width: 56px;
+    background: #0d0f12;
+    border-right: 1px solid #1D2126;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+    gap: 18px;
+  }
+  .rail .mark {
+    width: 26px; height: 26px; border-radius: 6px;
+    background: linear-gradient(135deg,#7DD3C0,#4a9c8c);
+  }
+  .rail .icon {
+    width: 30px; height: 30px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    color: #5B6570; font-size: 11px; font-family: var(--mono, monospace);
+  }
+  .rail .icon.active { background: #171B20; color: #E7EAEE; }
+  .main { flex: 1; padding: 28px 32px 32px; }
+
+  .topline {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .trip-name { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .trip-meta { color: #5B6570; font-size: 12px; font-family: ui-monospace, monospace; margin-top: 4px; }
+  .members { display: flex; }
+  .members span {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #171B20; border: 1px solid #262B31;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #9AA3AD; margin-left: -8px;
+    font-family: ui-monospace, monospace;
+  }
+  .members span:first-child { margin-left: 0; }
+
+  /* Synthesis panel */
+  .synth {
+    background: #121519;
+    border: 1px solid #262B31;
+    border-radius: 8px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    margin-bottom: 20px;
+  }
+  .synth .cell { padding: 0 20px; border-left: 1px solid #1D2126; }
+  .synth .cell:first-child { border-left: none; padding-left: 0; }
+  .cell .label {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #5B6570; margin-bottom: 8px; font-family: ui-monospace, monospace;
+  }
+  .cell .value { font-size: 20px; font-weight: 600; font-family: ui-monospace, monospace; }
+  .cell .value.accent { color: #7DD3C0; }
+  .cell .sub { font-size: 12px; color: #9AA3AD; margin-top: 6px; line-height: 1.4; }
+  .pulse {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: #E3B341; margin-right: 6px; vertical-align: middle;
+    box-shadow: 0 0 0 3px rgba(227,179,65,0.15);
+  }
+  .stage-row {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: #E3B341;
+    margin-top: 6px;
+  }
+  .stage-row .time { color: #5B6570; }
+
+  /* Confirmation bar */
+  .bar-track { height: 4px; background: #1D2126; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #7DD3C0; width: 60%; }
+
+  /* Secondary nav cards */
+  .grid4 {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 20px;
+  }
+  .navcard {
+    background: #121519; border: 1px solid #1D2126; border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .navcard .head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #9AA3AD; margin-bottom: 10px;
+    text-transform: uppercase; letter-spacing: 0.06em; font-family: ui-monospace, monospace;
+  }
+  .navcard .stat { font-size: 18px; font-weight: 600; font-family: ui-monospace, monospace; }
+  .navcard .meta { font-size: 11px; color: #5B6570; margin-top: 4px; }
+  .badge {
+    font-size: 9px; padding: 2px 6px; border-radius: 4px; font-family: ui-monospace, monospace;
+  }
+  .badge.new { background: #1e2a26; color: #7DD3C0; }
+  .badge.wait { background: #2e2a1a; color: #E3B341; }
+
+  .section-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #5B6570;
+    margin: 26px 0 10px; font-family: ui-monospace, monospace;
+  }
+
+  /* Early-state inset */
+  .inset {
+    margin-top: 10px; border: 1px dashed #262B31; border-radius: 8px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .inset .tag {
+    font-size: 9px; color: #5B6570; border: 1px solid #262B31; border-radius: 4px; padding: 2px 6px;
+    font-family: ui-monospace, monospace; white-space: nowrap;
+  }
+  .inset .txt { font-size: 12px; color: #6b7580; }
+  .inset .txt b { color: #9AA3AD; }
+
+  /* Secondary screen: Tracker */
+  .table {
+    width: 100%; border-collapse: collapse; margin-top: 10px;
+  }
+  .table th {
+    text-align: left; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #5B6570; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid #1D2126;
+    font-family: ui-monospace, monospace;
+  }
+  .table td {
+    padding: 12px 10px; border-bottom: 1px solid #171B20; font-size: 13px; color: #E7EAEE;
+  }
+  .table tr:hover td { background: #101318; }
+  .pill { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-family: ui-monospace, monospace; }
+  .pill.ok { background: #16241f; color: #7DD3C0; }
+  .pill.pending { background: #26221a; color: #E3B341; }
+  .cost { font-family: ui-monospace, monospace; color: #9AA3AD; }
+</style>
+</head>
+<body>
+
+<div class="caption">Direction 1 / Quiet Operator — dark instrument-panel density, monospace data, hairline rules, one slow pulse as the only motion.</div>
+
+<div class="browser">
+  <div class="chrome">
+    <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+  </div>
+  <div class="app">
+    <div class="shell">
+      <div class="rail">
+        <div class="mark"></div>
+        <div class="icon active">OV</div>
+        <div class="icon">TH</div>
+        <div class="icon">IT</div>
+        <div class="icon">TR</div>
+        <div class="icon">EX</div>
+      </div>
+      <div class="main">
+        <div class="topline">
+          <div>
+            <div class="trip-name">Iceland, August 2026</div>
+            <div class="trip-meta">AUG 14&ndash;22 &middot; 9 DAYS &middot; RING ROAD</div>
+          </div>
+          <div class="members">
+            <span>YOU</span><span>MC</span><span>PR</span><span>SJ</span>
+          </div>
+        </div>
+
+        <div class="synth">
+          <div class="cell">
+            <div class="label">Confirmations</div>
+            <div class="value accent">3 <span style="color:#5B6570;font-weight:400;">/ 5</span></div>
+            <div class="bar-track"><div class="bar-fill"></div></div>
+            <div class="sub">Flights, cabin, rental car locked</div>
+          </div>
+          <div class="cell">
+            <div class="label">Stage Gate</div>
+            <div class="stage-row"><span class="pulse"></span>Awaiting Marcus&rsquo;s answer</div>
+            <div class="sub">Blue Lagoon slot &mdash; choose AM or PM<br><span class="time">Nudge sent 18h ago</span></div>
+          </div>
+          <div class="cell">
+            <div class="label">Itinerary</div>
+            <div class="value" style="font-size:15px;font-weight:600;">First draft ready</div>
+            <div class="sub">Day-by-day plan needs your review<br><span class="time">Generated 2 days ago</span></div>
+          </div>
+        </div>
+
+        <div class="section-label">Trip Sections</div>
+        <div class="grid4">
+          <div class="navcard">
+            <div class="head">Thread <span class="badge new">4 NEW</span></div>
+            <div class="stat">12</div>
+            <div class="meta">messages &middot; last: Priya, 40m ago</div>
+          </div>
+          <div class="navcard">
+            <div class="head">Itinerary</div>
+            <div class="stat">Day 1&ndash;9</div>
+            <div class="meta">draft &middot; awaiting review</div>
+          </div>
+          <div class="navcard">
+            <div class="head">Tracker <span class="badge wait">1 GATE</span></div>
+            <div class="stat">3/5</div>
+            <div class="meta">confirmed &middot; 1 gate open</div>
+          </div>
+          <div class="navcard">
+            <div class="head">Expense Log</div>
+            <div class="stat">$2,410</div>
+            <div class="meta">tracked &middot; 4 members</div>
+          </div>
+        </div>
+
+        <div class="inset">
+          <div class="txt"><span class="tag">EARLY STATE</span>&nbsp; A newly created trip reads as <b>0 / 6 confirmed</b> &middot; no gate open &middot; <b>Itinerary: not started</b> &mdash; same layout, quieted values, no pulse shown.</div>
+        </div>
+
+        <div class="section-label">Secondary Screen &mdash; Trip Tracker</div>
+        <table class="table">
+          <tr><th>Item</th><th>Owner</th><th>Status</th><th>Cost</th></tr>
+          <tr><td>Flights &mdash; KEF round trip</td><td>You</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$1,840</td></tr>
+          <tr><td>Ring Road rental (4x4)</td><td>Sam</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$610</td></tr>
+          <tr><td>Vík cabin, 3 nights</td><td>Priya</td><td><span class="pill ok">CONFIRMED</span></td><td class="cost">$540</td></tr>
+          <tr><td>Blue Lagoon slot</td><td>Marcus</td><td><span class="pill pending">AWAITING MARCUS</span></td><td class="cost">&mdash;</td></tr>
+          <tr><td>Reykjavík dinner res.</td><td>You</td><td><span class="pill pending">PENDING</span></td><td class="cost">&mdash;</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

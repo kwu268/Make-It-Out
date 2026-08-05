@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node contrast.mjs \"#8A631F\" \"#7A5A1F\" \"#83581A\" \"#805718\")",
+      "Bash(node contrast.mjs \"#C99D59\")",
+      "Bash(node contrast.mjs \"#7A7368\" \"#A39B8C\")",
+      "Bash(node contrast.mjs \"#78715F\" \"#726B59\" \"#6E6656\" \"#655E4D\" \"#5F5849\")",
+      "Bash(node contrast.mjs \"#6E6656\" \"#948B76\" \"#8A631F\")",
+      "WebFetch(domain:stripe.com)",
+      "Bash(mkdir -p mockups)",
+      "Bash(cp .working/demo-overview-v2.html .working/demo-tracker.html .working/demo-thread.html .working/color-themes-1.html .working/direction-quiet-operator.html .working/direction-warm-editorial.html .working/direction-precision-grid.html .working/direction-soft-command.html mockups/)",
+      "Bash(python3 -)",
+      "WebFetch(domain:supabase.com)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:resend.com)",
+      "Bash(python3 _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-create-epics-and-stories --key workflow)",
+      "Bash(python3 _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-check-implementation-readiness --key workflow)",
+      "Bash(python _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-check-implementation-readiness --key workflow)",
+      "Bash(python3 \"c:\\\\Users\\\\kelvi\\\\OneDrive\\\\Desktop\\\\July-2026-travel-app\\\\_bmad\\\\scripts\\\\resolve_customization.py\" --skill \"c:\\\\Users\\\\kelvi\\\\OneDrive\\\\Desktop\\\\July-2026-travel-app\\\\.claude\\\\skills\\\\bmad-sprint-planning\" --key workflow)",
+      "Bash(git add *)"
+    ]
+  }
+}

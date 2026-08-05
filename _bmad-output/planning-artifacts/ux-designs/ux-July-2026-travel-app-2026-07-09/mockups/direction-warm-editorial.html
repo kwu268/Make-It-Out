@@ -1,0 +1,217 @@
+<!--
+  DIRECTION: Warm Editorial Trust (spacious, serif-led)
+  Rationale: Light-first, generously spaced, and set in a serif headline over humanist sans body copy
+  — reads like a well-kept travel journal a trusted friend maintains, not a dashboard. Calm here means
+  slowing down: one clear sentence of synthesis instead of stat tiles, warm paper tones instead of
+  chrome, and secondary sections presented as a short editorial list rather than a nav bar.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Direction: Warm Editorial Trust</title>
+<style>
+  /*
+    PALETTE (Warm Editorial Trust)
+    --paper:      #FAF6EF   page backdrop
+    --card:       #FFFDF9   card surface
+    --card-line:  #E8DFCF   hairline / card borders
+    --ink:        #2B2620   primary text (warm near-black)
+    --ink-soft:   #5C5346   secondary text
+    --ink-faint:  #8C8272   tertiary / meta text
+    --accent:     #7A5C3E   confirmed / brand mark (warm umber)
+    --amber:      #B5772E   stage-gate / awaiting (terracotta amber)
+    --sage:       #6E7F63   subtle secondary accent (used sparingly)
+    --serif:      Georgia, "Iowan Old Style", "Palatino Linotype", serif
+    --sans:       ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif
+  */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #EDE6D8;
+    font-family: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif;
+    padding: 40px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 36px;
+  }
+  .caption {
+    color: #6b6255; font-size: 13px; max-width: 900px; text-align: center; line-height: 1.5;
+  }
+  .browser {
+    width: 1080px; max-width: 100%; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(60,50,30,0.18); border: 1px solid #DCD2BC;
+  }
+  .chrome {
+    background: #F1EADA; padding: 11px 14px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #E1D6C0;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #E3B7A0; } .dot.y { background: #EAD3A0; } .dot.g { background: #B9CBA8; }
+  .url {
+    margin-left: 12px; background: #FAF6EF; color: #8C8272; font-size: 12px;
+    padding: 5px 12px; border-radius: 6px; flex: 1; max-width: 320px;
+  }
+  .app { background: #FAF6EF; color: #2B2620; min-height: 660px; }
+  .main { max-width: 880px; margin: 0 auto; padding: 44px 40px 48px; }
+
+  .kicker {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8C8272;
+    margin-bottom: 10px;
+  }
+  .trip-name {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 34px; color: #2B2620; margin-bottom: 6px; letter-spacing: -0.01em;
+  }
+  .trip-dates { color: #8C8272; font-size: 14px; margin-bottom: 26px; }
+
+  .synthesis {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 19px; line-height: 1.65; color: #3a342b; max-width: 640px;
+    padding-bottom: 22px; margin-bottom: 22px; border-bottom: 1px solid #E8DFCF;
+  }
+  .synthesis b { color: #7A5C3E; font-weight: 600; }
+  .synthesis .amber { color: #B5772E; font-weight: 600; }
+  .synthesis .meta { display: block; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; color: #8C8272; margin-top: 10px; }
+
+  .avatars { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+  .avatars .who { display: flex; }
+  .avatars span {
+    width: 28px; height: 28px; border-radius: 50%; background: #EFE6D2; border: 1.5px solid #FAF6EF;
+    display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: #7A5C3E;
+    margin-left: -9px; font-weight: 600;
+  }
+  .avatars span:first-child { margin-left: 0; }
+  .avatars .lbl { font-size: 12.5px; color: #8C8272; }
+
+  .section-title {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #8C8272; margin-bottom: 14px;
+  }
+  .editorial-list { display: flex; flex-direction: column; }
+  .elist-item {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+    padding: 18px 0; border-bottom: 1px solid #EFE9DC;
+  }
+  .elist-item .name { font-family: Georgia, serif; font-size: 18px; color: #2B2620; }
+  .elist-item .desc { font-size: 13px; color: #8C8272; margin-top: 3px; }
+  .elist-item .right { text-align: right; white-space: nowrap; }
+  .elist-item .stat { font-size: 15px; color: #5C5346; }
+  .elist-item .tagline { font-size: 12px; color: #B5772E; margin-top: 3px; }
+
+  .inset {
+    margin-top: 26px; padding: 16px 18px; border: 1px dashed #DCD2BC; border-radius: 8px;
+    font-size: 13px; color: #8C8272; line-height: 1.5;
+  }
+  .inset .tag {
+    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #6E7F63;
+    border: 1px solid #cfd9c4; border-radius: 4px; padding: 2px 7px; margin-right: 8px;
+  }
+  .inset b { color: #5C5346; }
+
+  /* Secondary screen: Itinerary */
+  .sec-title {
+    font-family: Georgia, serif; font-size: 24px; color: #2B2620; margin: 40px 0 4px;
+  }
+  .sec-sub { font-size: 13px; color: #8C8272; margin-bottom: 22px; }
+  .day-card {
+    border: 1px solid #E8DFCF; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; background: #FFFDF9;
+  }
+  .day-card .day-label {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #B5772E; margin-bottom: 6px;
+  }
+  .day-card .day-title { font-family: Georgia, serif; font-size: 18px; color: #2B2620; margin-bottom: 6px; }
+  .day-card .day-desc { font-size: 13.5px; color: #5C5346; line-height: 1.55; }
+</style>
+</head>
+<body>
+
+<div class="caption">Direction 2 / Warm Editorial Trust — light paper tones, serif headline, one synthesis sentence instead of stat tiles, sections read as a short list, not a nav bar.</div>
+
+<div class="browser">
+  <div class="chrome">
+    <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    <div class="url">app.tripcommand.co/trips/iceland-aug-2026</div>
+  </div>
+  <div class="app">
+    <div class="main">
+      <div class="kicker">Trip Overview</div>
+      <div class="trip-name">Iceland, August 2026</div>
+      <div class="trip-dates">August 14&ndash;22 &middot; Ring Road, 4 friends</div>
+
+      <div class="synthesis">
+        <b>3 of 5 bookings are confirmed</b>, and the first draft of your itinerary is ready to read through.
+        The one thing standing still: you&rsquo;re <span class="amber">waiting on Marcus</span> to choose a Blue
+        Lagoon time before the last two pieces can lock into place.
+        <span class="meta">Nudge sent to Marcus 18 hours ago &middot; itinerary drafted 2 days ago</span>
+      </div>
+
+      <div class="avatars">
+        <div class="who"><span>Y</span><span>M</span><span>P</span><span>S</span></div>
+        <div class="lbl">You, Marcus, Priya &amp; Sam are planning this together</div>
+      </div>
+
+      <div class="section-title">Where things stand</div>
+      <div class="editorial-list">
+        <div class="elist-item">
+          <div>
+            <div class="name">Thread</div>
+            <div class="desc">The running conversation for this trip</div>
+          </div>
+          <div class="right">
+            <div class="stat">12 messages</div>
+            <div class="tagline">4 new since you last looked</div>
+          </div>
+        </div>
+        <div class="elist-item">
+          <div>
+            <div class="name">Itinerary</div>
+            <div class="desc">Day-by-day plan across the trip</div>
+          </div>
+          <div class="right">
+            <div class="stat">Days 1&ndash;9 drafted</div>
+            <div class="tagline">Ready for your review</div>
+          </div>
+        </div>
+        <div class="elist-item">
+          <div>
+            <div class="name">Tracker</div>
+            <div class="desc">Every booking, confirmed or not</div>
+          </div>
+          <div class="right">
+            <div class="stat">3 of 5 confirmed</div>
+            <div class="tagline">1 awaiting Marcus</div>
+          </div>
+        </div>
+        <div class="elist-item">
+          <div>
+            <div class="name">Expense Log</div>
+            <div class="desc">What&rsquo;s been spent, and by whom</div>
+          </div>
+          <div class="right">
+            <div class="stat">$2,410 tracked</div>
+            <div class="tagline">Split across 4 people</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inset">
+        <span class="tag">Early state</span>A trip just started &mdash; before Iceland had any bookings &mdash; would
+        read here as: <b>&ldquo;Nothing confirmed yet. Add your first booking, or let us draft a starting
+        itinerary.&rdquo;</b> No gate, no pending count, an invitation instead of a status.
+      </div>
+
+      <div class="sec-title">Secondary Screen &mdash; Itinerary (first draft)</div>
+      <div class="sec-sub">Days 1&ndash;9 &middot; drafted from your confirmed bookings &middot; awaiting review</div>
+      <div class="day-card">
+        <div class="day-label">Day 1 &middot; Thu Aug 14</div>
+        <div class="day-title">Arrive Keflavík &rarr; Reykjavík</div>
+        <div class="day-desc">Land midday, pick up the rental car, settle into the city. Dinner reservation still pending.</div>
+      </div>
+      <div class="day-card">
+        <div class="day-label">Day 2 &middot; Fri Aug 15</div>
+        <div class="day-title">Golden Circle loop</div>
+        <div class="day-desc">Þingvellir, Geysir, Gullfoss. Blue Lagoon stop depends on Marcus&rsquo;s time-slot choice.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

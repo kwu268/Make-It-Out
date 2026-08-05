@@ -1,0 +1,289 @@
+<!--
+  INTERACTIVE DEMO v2 -- Shared Thread / Stage Gate / Compromise Itinerary / Organizer Override
+  Revision: message blocks with avatars (own messages right-aligned/accent-tinted, others
+  left-aligned with initials avatar, AI distinct with a success-tinted badge+bubble) for clearer
+  who-said-what attribution, and a rounder shape language throughout (cards, bubbles, buttons)
+  per user feedback. Still: no typing/online presence (history + Stage Gate status only, by design).
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — Shared Thread</title>
+<style>
+  :root { --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; --sans: ui-sans-serif, "Segoe UI", system-ui, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); background: #0c0c0d; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px 60px; }
+
+  body.dark {
+    --surface-base: #171512; --surface-raised: #201E1A; --surface-2: #262219;
+    --line: #332E24; --line-soft: #2A2620;
+    --text-primary: #EEEAE3; --text-secondary: #A39B8C; --text-faint: #6E6656;
+    --accent: #AC9F8E; --success: #75A986; --warning: #C99D59; --danger: #C97366;
+  }
+  body.light {
+    --surface-base: #F5F3EE; --surface-raised: #FFFFFF; --surface-2: #EFECE4;
+    --line: #E1DCD1; --line-soft: #EAE6DC;
+    --text-primary: #232019; --text-secondary: #7A7368; --text-faint: #A39B8C;
+    --accent: #574F47; --success: #447A57; --warning: #9E752E; --danger: #9A4439;
+  }
+
+  .browser { width: 640px; max-width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.4); border: 1px solid var(--line); }
+  .chrome { background: var(--surface-2); padding: 9px 12px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--line); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; opacity: 0.5; }
+  .dot.r { background: #c0463c; } .dot.y { background: #c99d3c; } .dot.g { background: #4a9c6e; }
+  .url { margin-left: 10px; background: var(--surface-base); color: var(--text-faint); font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 8px; flex: 1; }
+  .mode-btn { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); background: var(--surface-raised); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; cursor: pointer; }
+  .mode-btn:hover { color: var(--text-primary); border-color: var(--success); }
+
+  .app { background: var(--surface-base); color: var(--text-primary); min-height: 560px; }
+  .main { padding: 22px 24px 20px; display: flex; flex-direction: column; height: 660px; }
+  .crumb { font-family: var(--mono); font-size: 11px; color: var(--text-faint); margin-bottom: 12px; cursor: pointer; flex-shrink: 0; }
+  .crumb:hover { color: var(--text-secondary); }
+  .topline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-shrink: 0; }
+  .page-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .page-meta { color: var(--text-faint); font-size: 10.5px; font-family: var(--mono); margin-top: 2px; }
+  .members { display: flex; }
+  .members span { width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: var(--text-secondary); margin-left: -7px; font-family: var(--mono); }
+  .members span:first-child { margin-left: 0; }
+
+  .thread { flex: 1; overflow-y: auto; padding-right: 2px; }
+  .day-divider { text-align: center; font-family: var(--mono); font-size: 9.5px; color: var(--text-faint); letter-spacing: 0.06em; margin: 16px 0 14px; text-transform: uppercase; }
+
+  /* Message blocks */
+  .msg-row { display: flex; gap: 10px; margin-bottom: 14px; max-width: 460px; }
+  .msg-row.self { flex-direction: row-reverse; margin-left: auto; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+    background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--line);
+  }
+  .avatar.ai { background: rgba(117,169,134,0.16); color: var(--success); border-color: transparent; }
+  .msg-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .msg-row.self .msg-col { align-items: flex-end; }
+  .msg-name { font-size: 10.5px; font-family: var(--mono); color: var(--text-faint); padding: 0 4px; }
+  .bubble {
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 16px;
+    padding: 9px 14px; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);
+  }
+  .msg-row.ai .bubble { background: rgba(117,169,134,0.08); border-color: rgba(117,169,134,0.25); color: var(--text-primary); border-bottom-left-radius: 4px; }
+  .msg-row:not(.self):not(.ai) .bubble { border-bottom-left-radius: 4px; }
+  .msg-row.self .bubble { background: rgba(172,159,142,0.14); border-color: rgba(172,159,142,0.3); color: var(--text-primary); border-bottom-right-radius: 4px; }
+
+  .msg.sys { text-align: center; margin: 6px 0 16px; }
+  .msg.sys .bubble-sys {
+    display: inline-block; background: var(--surface-2); border-radius: 20px; padding: 5px 14px; font-size: 11px;
+    color: var(--text-faint);
+  }
+  .msg.sys.override .bubble-sys { color: var(--text-secondary); }
+
+  /* Compromise Itinerary card */
+  .ci-card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px 40px; max-width: 420px; }
+  .ci-label { font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--success); font-family: var(--mono); margin-bottom: 8px; }
+  .ci-row { display: flex; gap: 10px; font-size: 11.5px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+  .ci-row:last-child { border-bottom: none; }
+  .ci-day { font-family: var(--mono); color: var(--text-faint); width: 46px; flex-shrink: 0; }
+  .ci-txt { color: var(--text-secondary); }
+  .ci-txt b { color: var(--text-primary); font-weight: 500; }
+  .ci-tag { display: inline-block; font-size: 8.5px; padding: 2px 7px; border-radius: 10px; margin-left: 5px; font-family: var(--mono); }
+  .ci-tag.a { background: rgba(172,159,142,0.18); color: var(--accent); }
+
+  /* Poll card */
+  .poll-card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; margin: 0 0 16px 40px; max-width: 420px; }
+  .poll-q { font-size: 12px; font-weight: 500; color: var(--text-primary); margin-bottom: 10px; }
+  .poll-opts { display: flex; gap: 8px; margin-bottom: 10px; }
+  .poll-btn { flex: 1; font-size: 11.5px; padding: 8px 0; text-align: center; border-radius: 20px; border: 1px solid var(--line); color: var(--text-secondary); font-family: var(--sans); }
+  .poll-btn.approve { border-color: var(--success); color: var(--success); }
+  .poll-tally { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tally-chip { font-size: 9.5px; font-family: var(--mono); padding: 3px 9px; border-radius: 20px; background: var(--surface-2); color: var(--text-faint); }
+  .tally-chip.yes { color: var(--success); }
+  .tally-chip.pending { color: var(--warning); }
+
+  /* Stage gate status bar */
+  .gate-bar {
+    background: var(--surface-raised); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 16px; margin: 4px 0 14px 40px; max-width: 420px;
+  }
+  .gate-top { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--warning); font-weight: 500; }
+  .gate-pulse { width: 5px; height: 5px; border-radius: 50%; background: var(--warning); box-shadow: 0 0 0 3px rgba(201,157,89,0.18); animation: blink 2.2s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .gate-members { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .gate-m { font-size: 10px; font-family: var(--mono); padding: 4px 9px; border-radius: 20px; background: var(--surface-2); color: var(--text-faint); }
+  .gate-m.done { color: var(--success); }
+  .gate-m.wait { color: var(--warning); }
+  .gate-note { font-size: 10.5px; color: var(--text-faint); margin-top: 9px; }
+  .override-btn {
+    margin-top: 10px; font-family: var(--mono); font-size: 10.5px; padding: 7px 14px;
+    border: 1px solid var(--line); border-radius: 20px; background: var(--surface-2); color: var(--text-secondary);
+    cursor: pointer; display: inline-block;
+  }
+  .override-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+  .override-btn.hidden { display: none; }
+
+  .composer { display: flex; gap: 8px; margin-top: 12px; flex-shrink: 0; }
+  .composer input {
+    flex: 1; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 20px;
+    padding: 10px 16px; color: var(--text-primary); font-size: 12px; font-family: var(--sans);
+  }
+  .composer input::placeholder { color: var(--text-faint); }
+  .composer button {
+    font-family: var(--mono); font-size: 11px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text-faint); cursor: not-allowed;
+  }
+
+  .foot-note { max-width: 640px; margin: 14px auto 0; color: #7a7a7a; font-size: 11.5px; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body class="dark">
+  <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+    <div class="browser">
+      <div class="chrome">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="url">app.tripcommand.co/trips/iceland-aug-2026/thread</div>
+        <button class="mode-btn" onclick="toggleMode()">Dark</button>
+      </div>
+      <div class="app">
+        <div class="main">
+          <div class="crumb">&larr; Overview</div>
+          <div class="topline">
+            <div>
+              <div class="page-title">Shared Thread</div>
+              <div class="page-meta">ICELAND, AUGUST 2026</div>
+            </div>
+            <div class="members"><span>YOU</span><span>PR</span><span>SM</span><span>MC</span></div>
+          </div>
+
+          <div class="thread">
+            <div class="day-divider">3 days ago</div>
+
+            <div class="msg-row ai">
+              <div class="avatar ai">AI</div>
+              <div class="msg-col">
+                <div class="msg-name">AI</div>
+                <div class="bubble">Day 4&ndash;5 preferences split: You and Priya leaned toward the Golden Circle detour, Sam and Marcus wanted the South Coast hike. Here's a blend of both:</div>
+              </div>
+            </div>
+
+            <div class="ci-card">
+              <div class="ci-label">Compromise Itinerary</div>
+              <div class="ci-row"><div class="ci-day">DAY 4</div><div class="ci-txt"><b>Golden Circle</b> morning &middot; &THORN;ingvellir, Geysir, Gullfoss <span class="ci-tag a">You + Priya</span></div></div>
+              <div class="ci-row"><div class="ci-day">DAY 4&ndash;5</div><div class="ci-txt"><b>South Coast waterfalls</b> &amp; short hike, afternoon into evening <span class="ci-tag a">Sam + Marcus</span></div></div>
+              <div class="ci-row"><div class="ci-day">DAY 5</div><div class="ci-txt">Back on the Ring Road by evening</div></div>
+            </div>
+
+            <div class="msg-row">
+              <div class="avatar">PR</div>
+              <div class="msg-col">
+                <div class="msg-name">Priya</div>
+                <div class="bubble">This actually works, I get my waterfalls too</div>
+              </div>
+            </div>
+
+            <div class="msg-row">
+              <div class="avatar">SM</div>
+              <div class="msg-col">
+                <div class="msg-name">Sam</div>
+                <div class="bubble">Fine by me</div>
+              </div>
+            </div>
+
+            <div class="msg-row ai">
+              <div class="avatar ai">AI</div>
+              <div class="msg-col">
+                <div class="msg-name">AI</div>
+                <div class="bubble">Approve this plan, or want adjustments?</div>
+              </div>
+            </div>
+
+            <div class="poll-card">
+              <div class="poll-q">Approve Day 4&ndash;5 compromise itinerary?</div>
+              <div class="poll-opts">
+                <div class="poll-btn approve">Approve</div>
+                <div class="poll-btn">Request adjustment</div>
+              </div>
+              <div class="poll-tally">
+                <span class="tally-chip yes">You &middot; approved</span>
+                <span class="tally-chip yes">Priya &middot; approved</span>
+                <span class="tally-chip yes">Sam &middot; approved</span>
+                <span class="tally-chip pending">Marcus &middot; pending</span>
+              </div>
+            </div>
+
+            <div class="day-divider">Today</div>
+
+            <div class="msg-row ai">
+              <div class="avatar ai">AI</div>
+              <div class="msg-col">
+                <div class="msg-name">AI</div>
+                <div class="bubble">Next: Blue Lagoon slot on Day 3 &mdash; morning or afternoon?</div>
+              </div>
+            </div>
+
+            <div class="msg-row self">
+              <div class="avatar">YOU</div>
+              <div class="msg-col">
+                <div class="msg-name">You</div>
+                <div class="bubble">AM works for me too, let's just go early</div>
+              </div>
+            </div>
+
+            <div class="msg-row">
+              <div class="avatar">PR</div>
+              <div class="msg-col">
+                <div class="msg-name">Priya</div>
+                <div class="bubble">PM, more time to sleep in</div>
+              </div>
+            </div>
+
+            <div class="msg-row">
+              <div class="avatar">SM</div>
+              <div class="msg-col">
+                <div class="msg-name">Sam</div>
+                <div class="bubble">AM, less crowded</div>
+              </div>
+            </div>
+
+            <div class="gate-bar" id="gate-bar">
+              <div class="gate-top"><span class="gate-pulse"></span>Stage Gate &mdash; awaiting Marcus</div>
+              <div class="gate-members">
+                <span class="gate-m done">You &#10003;</span>
+                <span class="gate-m done">Priya &#10003;</span>
+                <span class="gate-m done">Sam &#10003;</span>
+                <span class="gate-m wait" id="marcus-chip">Marcus &middot; waiting</span>
+              </div>
+              <div class="gate-note">Nudge sent to Marcus 18h ago &middot; Override available after 48h</div>
+              <div class="override-btn" id="override-btn" onclick="doOverride()">Advance without Marcus</div>
+            </div>
+
+            <div class="msg sys override hidden" id="override-msg"><div class="bubble-sys">Jordan advanced without Marcus's answer &middot; just now</div></div>
+          </div>
+
+          <div class="composer">
+            <input type="text" placeholder="Message the group…" disabled />
+            <button disabled>Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">Your own messages are right-aligned and accent-tinted; others show a name + avatar on the left; AI has a distinct success-tinted bubble. Click "Advance without Marcus" to trigger the Organizer Override.</div>
+  </div>
+<script>
+  function doOverride() {
+    document.getElementById('marcus-chip').textContent = 'Marcus · skipped';
+    document.getElementById('marcus-chip').classList.remove('wait');
+    document.getElementById('override-btn').classList.add('hidden');
+    document.getElementById('gate-bar').querySelector('.gate-top').innerHTML = '&#10003; Stage advanced';
+    document.getElementById('gate-bar').querySelector('.gate-top').style.color = 'var(--success)';
+    document.getElementById('gate-bar').querySelector('.gate-pulse').style.display = 'none';
+    document.getElementById('override-msg').classList.remove('hidden');
+  }
+  function toggleMode() {
+    var b = document.body; var btn = document.querySelector('.mode-btn');
+    if (b.classList.contains('dark')) { b.classList.remove('dark'); b.classList.add('light'); btn.textContent = 'Light'; }
+    else { b.classList.remove('light'); b.classList.add('dark'); btn.textContent = 'Dark'; }
+  }
+</script>
+</body>
+</html>

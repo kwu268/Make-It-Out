@@ -1,0 +1,95 @@
+# Story 8.1: Design Token & Core Component Library
+
+Status: ready-for-dev
+
+## Story
+
+As a developer,
+I want DESIGN.md's tokens and core components built once as a shared library,
+so that every screen in every other epic renders consistently instead of reinventing buttons/cards per feature.
+
+## Acceptance Criteria
+
+1. Given DESIGN.md's token set (colors incl. dark/light pairs, `data`/`data-lg`/`eyebrow` monospace typography roles, `rounded` scale sm/md/lg/full, `panel-padding`/`nav-card-gap` spacing overrides), when implemented, then it is the single source every component below consumes — no hardcoded hex/px values duplicated in component code (UX-DR1).
+2. Given the core component set, when built, then it matches DESIGN.md visual spec: button-primary, button-secondary (incl. selected/confirmed border-color state), card, pill (status word required, never color-alone), meter-ring, bar-chart, sparkline, avatar (incl. AI tint swap) (UX-DR2).
+3. Status colors (`success`/`warning`/`danger`) and `text-faint` use the exact re-audited values from DESIGN.md (already corrected to clear 4.5:1 WCAG contrast) — not the original pre-audit hexes.
+4. This story lands before, or alongside, Story 1.1, since Epic 1's UI is the first consumer of button/card.
+
+## Tasks / Subtasks
+
+- [ ] Establish the token layer as the single source of truth (AC: 1, 3)
+  - [ ] Author `app/globals.css` with a Tailwind v4 `@theme` block defining every DESIGN.md token as a CSS custom property — colors (light + `-dark` pairs), typography roles (`data`, `data-lg`, `eyebrow`: fontFamily/fontSize/fontWeight/letterSpacing), `rounded` scale (`sm` 6px, `md` 14px, `lg` 16px, `full` 20px), and the two named spacing overrides (`panel-padding: 32px 30px 36px`, `nav-card-gap: 14px`) that fall outside Tailwind's default 4px scale
+  - [ ] Wire dark/light mode switching (dark-first, per DESIGN.md — dark is default) via a `data-theme`/`class` strategy on `<html>` so every `-dark` token pair resolves correctly without component-level conditionals
+  - [ ] Encode the exact re-audited status/text-faint hex values verbatim (do not use the original pre-audit values anywhere):
+    - `success`: `#447A57` light / `#75A986` dark
+    - `warning`: `#8A631F` light (re-darkened from the original `#9E752E`, which measured 3.53–4.17:1 and failed) / `#C99D59` dark
+    - `danger`: `#9A4439` light / `#C97366` dark
+    - `text-faint`: `#6E6656` light (replaces the original `#A39B8C`, which measured 2.75:1 and failed) / `#948B76` dark (replaces the original `#6E6656`, which measured 3.21:1 and failed) — note the light-mode fix reused the old dark-mode hex and vice versa; do not transcribe the old light/dark pairing
+  - [ ] Encode the remaining color tokens verbatim: `surface-base` `#F5F3EE`/`#171512`, `surface-raised` `#FFFFFF`/`#201E1A`, `surface-2` `#EFECE4`/`#262219`, `line` `#E1DCD1`/`#332E24`, `line-soft` `#EAE6DC`/`#2A2620`, `text-primary` `#232019`/`#EEEAE3`, `text-secondary` `#7A7368`/`#A39B8C`, `accent` `#574F47`/`#AC9F8E`
+  - [ ] Add the `focus` token group (`ring: {colors.success}`, `width: 2px`, `offset: 2px`) as a global `:focus-visible` style applied to every interactive element the library ships, not just per-component overrides
+  - [ ] Add a lint/review guard (code-review checklist item or a simple grep-based check in CI) confirming no new component file introduces a literal hex/px value that duplicates a token instead of referencing it — this is what "no hardcoded hex/px values duplicated in component code" (AC 1) means operationally, not just at first-implementation time
+- [ ] Build the core component library under `components/ui/*` (AC: 2, 3)
+  - [ ] `components/ui/button.tsx` — `Button` with `variant: 'primary' | 'secondary'`: primary is solid `accent` fill / `surface-base` text / `rounded-full`, reserved for singular top-level actions; secondary is transparent/`surface-raised` background, `1px solid line` border, `text-primary` text, `rounded-full`, plus a `selected` boolean prop that switches the border to `1px solid success` (the selected/confirmed state used by Stage Gate/poll option buttons and the Override control in later epics)
+  - [ ] `components/ui/card.tsx` — `surface-raised` background, `1px solid line` border, `rounded-md`, no shadow; hover/focus border-color shift to `success` per DESIGN.md Elevation & Depth (base container reused by nav cards, synthesis panel, Stage Gate bar, poll cards, Compromise Itinerary card in later epics)
+  - [ ] `components/ui/pill.tsx` — `rounded-full`, `eyebrow` typography, background = status/neutral hue at ~16% opacity with the same hue at full opacity for text; **enforce a required `label` text prop** (e.g. `CONFIRMED`, `PENDING`, `3/4 confirmed`) at the TypeScript level so a pill cannot be rendered color-only — this is the concrete mechanism behind "status word required, never color-alone" (AC 2)
+  - [ ] `components/ui/meter-ring.tsx` — SVG ring: track = status hue at ~18% opacity, fill = same hue at full opacity with rounded stroke cap, center label in `data-lg`; accept an `ariaLabel`/announced-fraction prop (e.g. "3 of 5 confirmations") so the ring never conveys status by color/shape alone (ties into NFR-8/UX-DR13, consumed directly by Story 8.2's synthesis row)
+  - [ ] `components/ui/bar-chart.tsx` — horizontal bars, single `accent` hue regardless of category, sorted descending by value, `$` value label in `data` typography at each bar's end, `rounded-sm` bar ends; no per-category color prop exposed (DESIGN.md Do's and Don'ts explicitly forbids a second axis/categorical color set here)
+  - [ ] `components/ui/sparkline.tsx` — thin polyline: history segment in `text-faint` at reduced opacity, current/most-recent segment in `success` with a filled endpoint dot, signed delta callout (`↓ $12`) in `data` typography colored by favorable/unfavorable direction; accept a discriminated `state: 'fresh' | 'stale' | 'unavailable'` prop up front (even though no epic wires it until Story 5.2) so the "unable to refresh" treatment doesn't require a breaking prop change later
+  - [ ] `components/ui/avatar.tsx` — circular, `surface-2` background, `1px solid line` border, initials in `data` typography; accept a `variant: 'member' | 'ai'` prop — `ai` swaps to a `success`-tinted fill with no border, matching the AI message-bubble identity
+  - [ ] Do **not** build `message-bubble` in this story — it is part of UX-DR2's full component list and DESIGN.md's Components section, but epics.md scopes it out of Story 8.1's own acceptance criteria; its first consumer is the Shared Thread (Epic 2, Story 2.1), so build it there against these same tokens rather than speculatively here. Leave a short code comment / README note in `components/ui/` flagging this intentional gap so Epic 2's implementer doesn't assume it already exists
+- [ ] Apply the corrected shape/spacing scale everywhere (AC: 1, 2)
+  - [ ] Confirm no component uses the superseded 8px card radius or a sharper pre-correction button shape — `rounded-md` (14px) for cards/panels, `rounded-full` (20px, a fixed value not a `9999px` token) for pills/buttons/inputs, consistent with DESIGN.md Shapes
+  - [ ] Apply `panel-padding` and `nav-card-gap` only where DESIGN.md specifies them (Overview's `.main` padding and nav-card grid gap, both consumed starting in Story 8.2) — do not apply them as generic defaults elsewhere
+- [ ] Write a lightweight internal usage reference (AC: 1, 2)
+  - [ ] A short `components/ui/README.md`-equivalent (or Storybook-style catalog page if time allows) enumerating each component, its variants/props, and which token each visual property maps to — this is the "single source every component below consumes" contract other epics' dev agents will read before building feature UI
+
+## Dev Notes
+
+- **AD-1** (domain logic never imports a vendor SDK directly): `components/ui/*` is a presentation-only layer with no data-fetching and no `lib/domain`/`lib/adapters` imports — it takes props in, renders markup out. This story does not touch `lib/domain/*`; keep it that way so later epics compose these components with real domain data via Server Components/Actions rather than the components themselves reaching for a vendor SDK or Supabase client.
+- **UX-DR1**: the token set (colors incl. dark/light pairs, `data`/`data-lg`/`eyebrow` typography, `rounded` scale, `panel-padding`/`nav-card-gap` spacing) must be the *only* place these values are authored — every component in this story and every future epic's feature UI references tokens (CSS custom properties / Tailwind theme values), never a literal hex or px value. This is the acceptance bar this story exists to satisfy for every other epic.
+- **UX-DR2**: the exact component list and their DESIGN.md-specified visual states (button-secondary's `selected-border`, pill's mandatory status word, meter-ring's announced fraction, sparkline's history/current split, avatar's AI tint swap) are load-bearing — the acceptance criteria in downstream epics (e.g. Story 2.4's Override button, Story 4.1's Tracker row) assume these exact behaviors already exist, not a generic button/card.
+- Accessibility/testing standard: every component must be independently testable for (a) visual correctness against the token values above, (b) keyboard focus visibility using the `focus` token (`2px success outline, 2px offset`) on every interactive component (`button`, and any future interactive card/pill usage), and (c) color contrast — run the re-audited `success`/`warning`/`danger`/`text-faint` values through an automated contrast check (e.g. `jest-axe` or an equivalent axe-core-based test) against each surface tier (`surface-base`, `surface-raised`, `surface-2`) in both light and dark mode, not just a visual spot-check, since DESIGN.md records these as already computed/re-audited and this story must not silently regress them.
+- General-knowledge note (not sourced from the docs): Tailwind v4's CSS-first configuration (`@theme` in a global stylesheet, no required `tailwind.config.ts`) is assumed here per the Stack table's "Tailwind CSS v4.x" entry; if the project ends up needing a JS config file for content-globbing or plugin reasons, that's a build-tooling detail this story's token *values* don't depend on either way.
+- shadcn/ui is listed in the Stack as a "component-copy model, no version pin" — treat shadcn's copied primitives (if used as a starting point for `button`/`card`) as a scaffold to re-skin with the token layer above, not as a source of truth for TripCommand's own visual spec; DESIGN.md wins on any conflict.
+
+### Project Structure Notes
+
+- `components/ui/*` is a new top-level directory not explicitly enumerated in ARCHITECTURE-SPINE.md's Structural Seed (which lists `app/`, `lib/`, `supabase/` but no `components/`). This is an intentional, additive extension consistent with the task template's own architecture-layer naming (`components/* (shared UI library)`) — flag this as a variance from the literal Structural Seed listing, not a conflict with it: the Seed predates this component-library decomposition and doesn't preclude a shared UI folder.
+- Because Story 8.1 and Story 1.1 are both Wave 1 and may run in parallel sessions, coordinate on who creates the `components/` directory first — whichever session lands first should create it cleanly; the other should rebase onto it rather than creating a duplicate/conflicting structure. Story 1.1's own task list already notes a `// TODO: swap for shared <Button> once Story 8.1 lands` fallback for exactly this race.
+- Keep `components/ui/*` free of any `app/trips/[tripId]/*`-specific layout assumptions (e.g. no component here should hardcode "Overview's synthesis row" positioning) — that composition happens in Story 8.2 and other feature stories, not here.
+
+### References
+
+- [Source: epics.md#Story 8.1: Design Token & Core Component Library]
+- [Source: epics.md#Epic 8: Design System & Overview]
+- [Source: epics.md#UX Design Requirements] (UX-DR1, UX-DR2)
+- [Source: DESIGN.md frontmatter] (colors, typography, rounded, spacing, components, focus token blocks)
+- [Source: DESIGN.md#Colors] (status-color and `text-faint` re-audit rationale and corrected values)
+- [Source: DESIGN.md#Typography]
+- [Source: DESIGN.md#Layout & Spacing] (`panel-padding`, `nav-card-gap` origin story)
+- [Source: DESIGN.md#Elevation & Depth] (hover/focus border-color-shift convention, `{focus.ring}`)
+- [Source: DESIGN.md#Shapes] (corrected rounded scale)
+- [Source: DESIGN.md#Components] (per-component visual spec)
+- [Source: DESIGN.md#Do's and Don'ts]
+- [Source: EXPERIENCE.md#Accessibility Floor] (status-color/`text-faint` 4.5:1 re-audit, focus ring mechanism)
+- [Source: ARCHITECTURE-SPINE.md#AD-1 — Domain logic never imports a vendor SDK directly]
+- [Source: ARCHITECTURE-SPINE.md#Stack]
+- [Source: ARCHITECTURE-SPINE.md#Structural Seed]
+
+## Dev Agent Record
+
+### Agent Model Used
+
+Not yet implemented
+
+### Debug Log References
+
+None yet
+
+### Completion Notes List
+
+None yet
+
+### File List
+
+None yet

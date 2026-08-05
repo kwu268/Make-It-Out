@@ -1,0 +1,99 @@
+# generated: 2026-07-11
+# last_updated: 2026-07-11
+# project: July-2026-travel-app
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: {project-root}/_bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; sprint-status surfaces open ones
+
+generated: 2026-07-11
+last_updated: 2026-07-11
+project: July-2026-travel-app
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: in-progress
+  1-1-sign-in-and-start-a-solo-trip: ready-for-dev
+  1-2-guided-solo-intake: ready-for-dev
+  1-3-destination-suggestions-with-rationale: ready-for-dev
+  1-4-first-draft-itinerary-from-destination-selection: ready-for-dev
+  1-5-flight-search-for-a-travel-window: ready-for-dev
+  epic-1-retrospective: optional
+
+  epic-2: in-progress
+  2-1-create-a-group-trip-and-shared-thread: ready-for-dev
+  2-2-staged-gated-group-qa: ready-for-dev
+  2-3-non-responder-nudge: ready-for-dev
+  2-4-organizer-override: ready-for-dev
+  2-5-compromise-itinerary-generation: ready-for-dev
+  2-6-in-thread-poll-for-itinerary-approval: ready-for-dev
+  epic-2-retrospective: optional
+
+  epic-3: in-progress
+  3-1-shared-notification-delivery-function: ready-for-dev
+  3-2-in-app-notifications-inbox: ready-for-dev
+  3-3-wire-nudge-into-notify: ready-for-dev
+  epic-3-retrospective: optional
+
+  epic-4: in-progress
+  4-1-typed-confirmation-entry-and-trip-tracker-view: ready-for-dev
+  4-2-screenshot-photo-confirmation-parsing: ready-for-dev
+  4-3-forwarded-email-confirmation-parsing: ready-for-dev
+  4-4-source-material-retention: ready-for-dev
+  epic-4-retrospective: optional
+
+  epic-5: in-progress
+  5-1-best-price-surfacing-before-booking: ready-for-dev
+  5-2-post-booking-price-rebooking-refund-monitoring: ready-for-dev
+  epic-5-retrospective: optional
+
+  epic-6: in-progress
+  6-1-disruption-detection-flight-poll-and-user-flagged: ready-for-dev
+  6-2-restructured-itinerary-proposal-and-alert: ready-for-dev
+  epic-6-retrospective: optional
+
+  epic-7: in-progress
+  7-1-expense-logging: ready-for-dev
+  7-2-running-split-calculation: ready-for-dev
+  epic-7-retrospective: optional
+
+  epic-8: in-progress
+  8-1-design-token-and-core-component-library: ready-for-dev
+  8-2-trip-overview-synthesis-screen: ready-for-dev
+  epic-8-retrospective: optional
